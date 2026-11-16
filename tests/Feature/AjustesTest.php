@@ -34,7 +34,7 @@ test('cajero no ve ajustes ni puede cambiar la preferencia del dispositivo', fun
 test('admin guarda todas las combinaciones sin cambiar la configuracion global', function () {
     $this->actingAs(usuarioParaAjustes());
     $original = config('theme');
-    foreach (['congelandia', 'md3', 'win7'] as $style) {
+    foreach (['congelandia', 'md3', 'win7', 'jorgelio'] as $style) {
         foreach (['base', 'esmeralda', 'aurora', 'coral'] as $color) {
             $preferences = json_encode(['theme' => $style, 'color' => $color]);
             $response = $this->put(route('ajustes.update'), ['theme' => $style, 'color' => $color])
