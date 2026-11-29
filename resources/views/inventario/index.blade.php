@@ -168,6 +168,21 @@
                     <a href="{{ route('inventario.index', ['orden' => $orden, 'direccion' => $direccion]) }}">Limpiar búsqueda</a>
                 @endif
             </form>
+            <form method="GET" action="{{ route('inventario.index') }}" class="inventario-orden-compacto">
+                <input type="hidden" name="buscar" value="{{ $buscar }}">
+                <label for="inventarioOrdenCompacto">Ordenar por</label>
+                <select id="inventarioOrdenCompacto" name="orden" class="form-select">
+                    @foreach (['alerta' => 'Alerta', 'nombre' => 'Producto', 'categoria' => 'Categoría', 'proveedor' => 'Proveedor', 'costo' => 'Costo', 'precio' => 'Precio de venta', 'stock' => 'Stock'] as $columna => $etiqueta)
+                        <option value="{{ $columna }}" @selected($orden === $columna)>{{ $etiqueta }}</option>
+                    @endforeach
+                </select>
+                <label for="inventarioDireccionCompacta">Dirección</label>
+                <select id="inventarioDireccionCompacta" name="direccion" class="form-select">
+                    <option value="asc" @selected($direccion === 'asc')>Ascendente</option>
+                    <option value="desc" @selected($direccion === 'desc')>Descendente</option>
+                </select>
+                <button type="submit" class="btn-outline">Ordenar</button>
+            </form>
         </div>
 
         <div class="panel-body panel-body--flush">
@@ -215,6 +230,24 @@
                                 <td>
                                     <span class="celda-principal">{{ $producto->nombre }}</span>
                                     <span class="celda-sub">{{ $producto->codigo }}</span>
+                                    <span class="inventario-alerta-compacta">
+                                        @if($producto->stock == 0)
+                                            <span class="pill pill--danger">Sin Stock</span>
+                                        @elseif($producto->stock < 10)
+                                            <span class="pill pill--warning">Bajo Stock</span>
+                                        @else
+                                            <span class="pill pill--success">Stock OK</span>
+                                        @endif
+                                    </span>
+                                    <details class="inventario-detalle-compacto">
+                                        <summary>Ver detalle <span class="visually-hidden">de {{ $producto->nombre }} ({{ $producto->codigo }})</span></summary>
+                                        <dl>
+                                            <div class="inventario-detalle-categoria"><dt>Categoría</dt><dd>{{ $producto->categoria ?? 'Sin categoría' }}</dd></div>
+                                            <div><dt>Proveedor</dt><dd>{{ $producto->proveedor ?? 'Sin proveedor' }}</dd></div>
+                                            <div><dt>Costo</dt><dd>${{ number_format($producto->costo ?? 0, 0, ',', '.') }}</dd></div>
+                                            <div class="inventario-detalle-precio"><dt>Precio venta</dt><dd>${{ number_format($producto->precio ?? 0, 0, ',', '.') }}</dd></div>
+                                        </dl>
+                                    </details>
                                 </td>
 
                                 <td>{{ $producto->categoria ?? 'Sin categoría' }}</td>

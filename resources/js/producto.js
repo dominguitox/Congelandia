@@ -53,6 +53,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const busqueda = document.querySelector('.inventario-busqueda');
             busqueda.elements.orden.value = busquedaNueva.elements.orden.value;
             busqueda.elements.direccion.value = busquedaNueva.elements.direccion.value;
+            const ordenCompacto = document.querySelector('.inventario-orden-compacto');
+            ordenCompacto.elements.orden.value = busquedaNueva.elements.orden.value;
+            ordenCompacto.elements.direccion.value = busquedaNueva.elements.direccion.value;
             const limpiar = busqueda.querySelector('a');
             if (limpiar) limpiar.href = busquedaNueva.querySelector('a').href;
             if (guardarHistorial) history.pushState(null, '', url);
@@ -75,6 +78,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = new URL(formulario.action);
         url.search = new URLSearchParams(new FormData(formulario)).toString();
         actualizarOrden(url.href, true, formulario.elements.orden.value);
+    });
+
+    document.querySelector('.inventario-orden-compacto')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formulario = event.currentTarget;
+        const url = new URL(formulario.action);
+        url.search = new URLSearchParams(new FormData(formulario)).toString();
+        actualizarOrden(url.href, true);
     });
 
     if (tablaInventario) {

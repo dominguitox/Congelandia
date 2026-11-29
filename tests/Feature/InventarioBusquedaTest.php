@@ -27,6 +27,18 @@ test('busca nombre o codigo en todo el catalogo sin alterar formularios ni total
         ->assertSee('No hay productos que coincidan con la búsqueda')->assertSee('Limpiar búsqueda');
 });
 
+test('expone los datos secundarios y todos los ordenes en el formato compacto', function () {
+    Producto::create(['codigo' => 'MOVIL-1', 'nombre' => 'Producto móvil']);
+    $respuesta = $this->get(route('inventario.index', ['orden' => 'stock', 'direccion' => 'desc']));
+    $respuesta->assertOk()->assertSee('inventario-orden-compacto', false)
+        ->assertSee('Ver detalle')->assertSee('Sin proveedor')->assertSee('Sin categoría')
+        ->assertSee('option value="stock" selected', false)
+        ->assertSee('option value="desc" selected', false);
+    foreach (['alerta', 'nombre', 'categoria', 'proveedor', 'costo', 'precio', 'stock'] as $columna) {
+        $respuesta->assertSee('option value="'.$columna.'"', false);
+    }
+});
+
 test('ordena ambas columnas en ambos sentidos con desempate por codigo', function (string $orden, string $direccion, array $esperado) {
     $a = Categoria::create(['nombre' => 'Alimentos']);
     $z = Categoria::create(['nombre' => 'Verduras']);
