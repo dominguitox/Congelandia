@@ -2,6 +2,7 @@ import { Modal } from 'bootstrap';
 import { calcularCobro } from './cobro.js';
 import { localStore } from './offline/store.js';
 import { syncQueue } from './offline/sync.js';
+import { iniciarBusquedaProductos } from './pos-busqueda.js';
 
 // Borradores y cobros se guardan por usuario en IndexedDB.
 let carrito = [];
@@ -44,6 +45,11 @@ function iniciarVistaProductos() {
 // Al cargar la página, dibujamos inmediatamente los productos si existen en caché
 document.addEventListener("DOMContentLoaded", async () => {
     iniciarVistaProductos();
+    iniciarBusquedaProductos(
+        document.getElementById('buscarProducto'),
+        document.getElementById('grillaProductos'),
+        document.getElementById('pos-sin-resultados'),
+    );
     try {
         await almacenamiento.bind(usuarioLocal);
         const cuenta = await almacenamiento.account(usuarioLocal);

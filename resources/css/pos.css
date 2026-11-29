@@ -111,6 +111,10 @@
                 border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.pos-productos .producto-card[hidden] {
+    display: none;
+}
+
 .producto-card-fijar {
     position: absolute;
     z-index: 1;
