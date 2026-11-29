@@ -19,6 +19,68 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('detalleValorInventario').showModal();
     });
 
+    const tablaInventario = document.querySelector('.inventario-tabla');
+    const paginacionInventario = document.getElementById('inventarioPaginacion');
+    const estadoOrden = document.getElementById('inventarioOrdenEstado');
+    let solicitudOrden;
+
+    async function actualizarOrden(url, guardarHistorial, columnaEnfocada = null) {
+        solicitudOrden?.abort();
+        const solicitud = new AbortController();
+        solicitudOrden = solicitud;
+        tablaInventario.setAttribute('aria-busy', 'true');
+        try {
+            const respuesta = await fetch(url, { signal: solicitud.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!respuesta.ok || respuesta.redirected) throw new Error('No se pudo actualizar el inventario');
+            const documento = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+            const tablaNueva = documento.querySelector('.inventario-tabla');
+            const paginacionNueva = documento.getElementById('inventarioPaginacion');
+            const busquedaNueva = documento.querySelector('.inventario-busqueda');
+            if (!tablaNueva || !paginacionNueva || !busquedaNueva) throw new Error('Respuesta incompleta');
+
+            tablaInventario.tBodies[0].replaceChildren(...tablaNueva.tBodies[0].children);
+            const formulariosNuevos = tablaNueva.querySelectorAll('.inventario-orden-form');
+            tablaInventario.querySelectorAll('.inventario-orden-form').forEach((formulario, indice) => {
+                const nuevo = formulariosNuevos[indice];
+                const cabecera = formulario.closest('th');
+                const orden = nuevo.closest('th').getAttribute('aria-sort');
+                if (orden) cabecera.setAttribute('aria-sort', orden);
+                else cabecera.removeAttribute('aria-sort');
+                formulario.elements.direccion.value = nuevo.elements.direccion.value;
+                formulario.querySelector('[aria-hidden]').textContent = nuevo.querySelector('[aria-hidden]').textContent;
+            });
+            paginacionInventario.replaceChildren(...paginacionNueva.children);
+            const busqueda = document.querySelector('.inventario-busqueda');
+            busqueda.elements.orden.value = busquedaNueva.elements.orden.value;
+            busqueda.elements.direccion.value = busquedaNueva.elements.direccion.value;
+            const limpiar = busqueda.querySelector('a');
+            if (limpiar) limpiar.href = busquedaNueva.querySelector('a').href;
+            if (guardarHistorial) history.pushState(null, '', url);
+            const cabeceraActiva = tablaInventario.querySelector('th[aria-sort]');
+            estadoOrden.textContent = `Ordenado por ${cabeceraActiva.querySelector('button').textContent.trim().replace(/[↑↓↕]/g, '').trim()}, ${cabeceraActiva.getAttribute('aria-sort') === 'ascending' ? 'ascendente' : 'descendente'}.`;
+            if (columnaEnfocada) {
+                [...tablaInventario.querySelectorAll('.inventario-orden-form')].find(form => form.elements.orden.value === columnaEnfocada)?.querySelector('button').focus();
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError') window.location.assign(url);
+        } finally {
+            if (solicitudOrden === solicitud) tablaInventario.removeAttribute('aria-busy');
+        }
+    }
+
+    tablaInventario?.addEventListener('submit', (event) => {
+        const formulario = event.target.closest('.inventario-orden-form');
+        if (!formulario) return;
+        event.preventDefault();
+        const url = new URL(formulario.action);
+        url.search = new URLSearchParams(new FormData(formulario)).toString();
+        actualizarOrden(url.href, true, formulario.elements.orden.value);
+    });
+
+    if (tablaInventario) {
+        window.addEventListener('popstate', () => actualizarOrden(window.location.href, false));
+    }
+
     document.querySelectorAll('[data-relacion-inventario]').forEach((relacion) => {
         const select = relacion.querySelector('[data-relacion-select]');
         const nombre = relacion.querySelector('[data-relacion-nombre]');

@@ -140,7 +140,6 @@
                 <div><dt>Valor potencial de venta</dt><dd>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</dd></div>
                 <div><dt>Valor de compra</dt><dd>No disponible</dd></div>
             </dl>
-            <p>Venta: stock × precio vigente, sin ofertas. Compra: el último costo no permite valorar con certeza los lotes existentes.</p>
             @if ($valorInventario['excluidos'])
                 <p>{{ $valorInventario['excluidos'] }} producto(s) excluido(s) de la venta por stock o precio no válido o no disponible.</p>
             @endif
@@ -182,7 +181,7 @@
                             <th>Alerta</th>
                             @foreach (['nombre' => 'Producto', 'categoria' => 'Categoría'] as $columna => $etiqueta)
                                 <th scope="col" @if($orden === $columna) aria-sort="{{ $direccion === 'asc' ? 'ascending' : 'descending' }}" @endif>
-                                    <form method="GET" action="{{ route('inventario.index') }}">
+                                    <form method="GET" action="{{ route('inventario.index') }}" class="inventario-orden-form">
                                         <input type="hidden" name="buscar" value="{{ $buscar }}">
                                         <input type="hidden" name="orden" value="{{ $columna }}">
                                         <input type="hidden" name="direccion" value="{{ $orden === $columna && $direccion === 'asc' ? 'desc' : 'asc' }}">
@@ -294,11 +293,14 @@
 
     </div>
 
-    @if($productosPagina->hasPages())
+    <div id="inventarioPaginacion">
+        @if($productosPagina->hasPages())
         <div class="mt-3">
             {{ $productosPagina->onEachSide(2)->links('components.paginacion-tabla', ['nombre' => 'Páginas de productos del inventario', 'etiqueta' => 'productos']) }}
         </div>
-    @endif
+        @endif
+    </div>
+    <p id="inventarioOrdenEstado" class="visually-hidden" role="status"></p>
 
 </div>
 

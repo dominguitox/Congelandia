@@ -73,7 +73,7 @@ test('el valor global y su detalle no cambian al buscar ni al paginar', function
             ->assertSee('$3.001,50')
             ->assertSee('Valor de compra')
             ->assertSee('No disponible')
-            ->assertSee('el último costo no permite valorar con certeza los lotes existentes')
+            ->assertDontSee('Venta: stock × precio vigente, sin ofertas.')
             ->assertDontSee('Detalle del valor potencial de venta');
     }
 });
