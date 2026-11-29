@@ -25,6 +25,11 @@ use App\Http\Controllers\Auth\Logout;
 // SITIO PÚBLICO
 // =========================================================
 
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])
+    ->name('public.sitemap');
+Route::get('/robots.txt', [\App\Http\Controllers\SitemapController::class, 'robots'])
+    ->name('public.robots');
+
 Route::get('/offline', [\App\Http\Controllers\PwaController::class, 'index'])->name('offline.index');
 Route::get('/offline-sw.js', [\App\Http\Controllers\PwaController::class, 'worker']);
 
