@@ -1656,6 +1656,7 @@ a:hover {
     place-items: center;
     width: 56px;
     height: 56px;
+    margin-bottom: 12px;
     border-radius: 50%;
     background: var(--pub-accent);
     color: var(--pub-accent-ink);
