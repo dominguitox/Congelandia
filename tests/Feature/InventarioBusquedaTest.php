@@ -1,0 +1,75 @@
+<?php
+
+use App\Models\Categoria;
+use App\Models\Producto;
+use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+
+beforeEach(function () {
+    Artisan::call('migrate:fresh');
+    $this->withoutVite();
+    $this->actingAs(User::create(['nombre' => 'Admin', 'email' => 'inventario@test.cl', 'contrasena' => 'secret', 'rol' => 'Administrador', 'activo' => true]));
+});
+
+test('busca nombre o codigo en todo el catalogo sin alterar formularios ni totales', function () {
+    for ($i = 1; $i <= 55; $i++) {
+        Producto::create(['codigo' => sprintf('COD-%02d', $i), 'nombre' => sprintf('Producto %02d', $i)]);
+    }
+    $this->get(route('inventario.index', ['buscar' => 'cod-55']))->assertOk()
+        ->assertViewHas('productos', fn ($productos) => $productos->count() === 55)
+        ->assertViewHas('productosPagina', fn ($pagina) => $pagina->total() === 1 && $pagina->first()->codigo === 'COD-55')
+        ->assertViewHas('valorInventario', fn ($valor) => $valor['excluidos'] === 55)
+        ->assertSee('value="COD-01"', false);
+    $this->get(route('inventario.index', ['buscar' => 'producto 55']))->assertOk()
+        ->assertViewHas('productosPagina', fn ($pagina) => $pagina->total() === 1);
+    $this->get(route('inventario.index', ['buscar' => 'inexistente']))->assertOk()
+        ->assertSee('No hay productos que coincidan con la búsqueda')->assertSee('Limpiar búsqueda');
+});
+
+test('ordena ambas columnas en ambos sentidos con desempate por codigo', function (string $orden, string $direccion, array $esperado) {
+    $a = Categoria::create(['nombre' => 'Alimentos']);
+    $z = Categoria::create(['nombre' => 'Verduras']);
+    Producto::create(['codigo' => 'B', 'nombre' => 'Beta', 'idCategoria' => $a->idCategoria]);
+    Producto::create(['codigo' => 'A', 'nombre' => 'Beta', 'idCategoria' => $a->idCategoria]);
+    Producto::create(['codigo' => 'C', 'nombre' => 'Alfa', 'idCategoria' => $z->idCategoria]);
+    $this->get(route('inventario.index', compact('orden', 'direccion')))->assertOk()
+        ->assertViewHas('productosPagina', fn ($pagina) => $pagina->pluck('codigo')->all() === $esperado);
+})->with([
+    ['nombre', 'asc', ['C', 'A', 'B']],
+    ['nombre', 'desc', ['A', 'B', 'C']],
+    ['categoria', 'asc', ['A', 'B', 'C']],
+    ['categoria', 'desc', ['C', 'A', 'B']],
+]);
+
+test('pagina luego de filtrar y conserva parametros en enlaces', function () {
+    for ($i = 1; $i <= 60; $i++) {
+        Producto::create(['codigo' => sprintf('C%02d', $i), 'nombre' => sprintf('Helado %02d', $i)]);
+    }
+    $this->get(route('inventario.index', ['buscar' => 'Helado', 'orden' => 'nombre', 'direccion' => 'desc', 'page' => 2]))
+        ->assertOk()->assertViewHas('productosPagina', fn ($pagina) => $pagina->total() === 60
+            && $pagina->first()->codigo === 'C10' && str_contains($pagina->url(1), 'direccion=desc')
+            && str_contains($pagina->url(1), 'buscar=Helado'))
+        ->assertViewHas('productos', fn ($productos) => $productos->count() === 60);
+});
+
+test('rechaza parametros de orden y busqueda invalidos', function () {
+    $this->getJson(route('inventario.index', ['orden' => 'nombre desc; drop table producto']))->assertUnprocessable();
+    $this->getJson(route('inventario.index', ['direccion' => 'otro']))->assertUnprocessable();
+    $this->getJson(route('inventario.index', ['buscar' => ['invalido']]))->assertUnprocessable();
+});
+
+test('el valor global y su detalle no cambian al buscar ni al paginar', function () {
+    $this->post(route('productos.crearProducto'), [
+        'codigo' => 'VAL-1', 'nombre' => 'Helado valorado', 'precioVenta' => 1000.50,
+        'stockInicial' => 3, 'precioCompra' => 250,
+    ])->assertSessionHasNoErrors();
+    for ($i = 1; $i <= 51; $i++) {
+        Producto::create(['codigo' => sprintf('OTRO-%02d', $i), 'nombre' => sprintf('Otro %02d', $i)]);
+    }
+    foreach ([['buscar' => 'inexistente'], ['page' => 2]] as $parametros) {
+        $this->get(route('inventario.index', $parametros))->assertOk()
+            ->assertViewHas('valorInventario', fn ($valor) => $valor['totalCentavos'] === 300150
+                && $valor['productos']->first()['subtotalCentavos'] === 300150)
+            ->assertSee('$3.001,50');
+    }
+});

@@ -167,6 +167,16 @@
                 <h3>Productos registrados</h3>
                 <p>Lista completa del catálogo y su disponibilidad</p>
             </div>
+            <form method="GET" action="{{ route('inventario.index') }}" class="inventario-busqueda" role="search">
+                <label for="buscarInventario">Buscar por nombre o código</label>
+                <input type="search" id="buscarInventario" name="buscar" value="{{ $buscar }}" maxlength="100">
+                <input type="hidden" name="orden" value="{{ $orden }}">
+                <input type="hidden" name="direccion" value="{{ $direccion }}">
+                <button type="submit" class="btn-outline">Buscar</button>
+                @if ($buscar !== '')
+                    <a href="{{ route('inventario.index', ['orden' => $orden, 'direccion' => $direccion]) }}">Limpiar búsqueda</a>
+                @endif
+            </form>
         </div>
 
         <div class="panel-body panel-body--flush">
@@ -174,12 +184,20 @@
             <div class="data-table-wrap">
 
                 <table class="data-table">
-
+                    <caption class="visually-hidden">Productos del inventario</caption>
                     <thead>
                         <tr>
                             <th>Alerta</th>
-                            <th>Producto</th>
-                            <th>Categoría</th>
+                            @foreach (['nombre' => 'Producto', 'categoria' => 'Categoría'] as $columna => $etiqueta)
+                                <th scope="col" @if($orden === $columna) aria-sort="{{ $direccion === 'asc' ? 'ascending' : 'descending' }}" @endif>
+                                    <form method="GET" action="{{ route('inventario.index') }}">
+                                        <input type="hidden" name="buscar" value="{{ $buscar }}">
+                                        <input type="hidden" name="orden" value="{{ $columna }}">
+                                        <input type="hidden" name="direccion" value="{{ $orden === $columna && $direccion === 'asc' ? 'desc' : 'asc' }}">
+                                        <button type="submit" class="inventario-orden">{{ $etiqueta }} <span aria-hidden="true">{{ $orden === $columna ? ($direccion === 'asc' ? '↑' : '↓') : '↕' }}</span></button>
+                                    </form>
+                                </th>
+                            @endforeach
                             <th>Proveedor</th>
                             <th class="col-acciones">Costo</th>
                             <th class="col-acciones">Precio Venta</th>
@@ -263,8 +281,13 @@
                                 <td colspan="8">
                                     <div class="empty-state">
                                         <div class="empty-icon">📦</div>
-                                        <strong>No hay productos registrados</strong>
-                                        <p>Añade el primer producto al inventario.</p>
+                                        @if ($buscar !== '')
+                                            <strong>No hay productos que coincidan con la búsqueda</strong>
+                                            <p>Prueba otro nombre o código, o limpia la búsqueda.</p>
+                                        @else
+                                            <strong>No hay productos registrados</strong>
+                                            <p>Añade el primer producto al inventario.</p>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

@@ -7,6 +7,25 @@
 
 .inventario-valor-abrir { margin-top: 0.5rem; }
 
+.inventario-busqueda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.inventario-orden {
+    min-height: 2rem;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.inventario-orden:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
 #detalleValorInventario {
     width: min(900px, 95vw);
     max-height: 90vh;
