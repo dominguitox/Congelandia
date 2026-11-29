@@ -13,7 +13,6 @@
     $totalProductos = $listaProductos->count();
     $productosSinStock = $listaProductos->where('stock', 0)->count();
     $productosBajoStock = $listaProductos->where('stock', '>', 0)->where('stock', '<', 10)->count();
-    $valorInventario = $listaProductos->sum(fn ($p) => ($p->stock ?? 0) * ($p->precio ?? 0));
 @endphp
 
 <div class="page" data-modal-error="{{ old('_modal') }}">
@@ -118,8 +117,9 @@
 
         <div class="stat-tile">
             <div class="stat-tile-info">
-                <span>Valor de Inventario</span>
-                <strong>${{ number_format($valorInventario, 0, ',', '.') }}</strong>
+                <span>Valor potencial de venta</span>
+                <strong>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</strong>
+                <button type="button" class="btn-outline inventario-valor-abrir" id="abrirValorInventario">Ver detalle</button>
             </div>
             <div class="card-icon stat-icon-ingreso">
                 <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -130,6 +130,30 @@
         </div>
 
     </div>
+
+    <dialog id="detalleValorInventario" aria-labelledby="tituloValorInventario">
+        <h1 id="tituloValorInventario">Valor potencial de venta</h1>
+        <p>Suma de stock actual × precio de venta vigente del catálogo, sin descuentos ni ofertas. Incluye todo el catálogo, independientemente de la página o búsqueda.</p>
+        <p>No es costo de compra ni ganancia: el costo disponible corresponde al último ingreso y no permite valorar con certeza las existencias por lote.</p>
+        @if ($valorInventario['excluidos'])
+            <p>{{ $valorInventario['excluidos'] }} producto(s) excluido(s) por stock o precio no disponible o no válido.</p>
+        @endif
+        <div class="data-table-wrap">
+            <table class="data-table">
+                <caption>Detalle del valor potencial de venta</caption>
+                <thead><tr><th scope="col">Producto</th><th scope="col">Stock</th><th scope="col">Precio unitario</th><th scope="col">Subtotal</th></tr></thead>
+                <tbody>
+                    @forelse ($valorInventario['productos'] as $detalle)
+                        <tr><td>{{ $detalle['nombre'] }} ({{ $detalle['codigo'] }})</td><td>{{ $detalle['stock'] }}</td><td>${{ number_format($detalle['precio'], 2, ',', '.') }}</td><td>${{ number_format($detalle['subtotalCentavos'] / 100, 2, ',', '.') }}</td></tr>
+                    @empty
+                        <tr><td colspan="4">No hay productos con valores utilizables.</td></tr>
+                    @endforelse
+                </tbody>
+                <tfoot><tr><th scope="row" colspan="3">Total</th><td>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</td></tr></tfoot>
+            </table>
+        </div>
+        <form method="dialog"><button class="btn-outline" autofocus>Cerrar</button></form>
+    </dialog>
 
 
     {{-- =====================================================

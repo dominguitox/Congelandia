@@ -179,7 +179,9 @@ class ProductoController extends Controller
             ['path' => $request->url()],
         ))->withQueryString();
 
-        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas'));
+        $valorInventario = \App\Services\ValorInventario::calcular($productos);
+
+        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas', 'valorInventario'));
     }
 
     public function registrarIngreso(Request $request)

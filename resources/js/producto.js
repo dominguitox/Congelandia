@@ -15,6 +15,10 @@ window.editarProducto = function (boton) {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('abrirValorInventario')?.addEventListener('click', () => {
+        document.getElementById('detalleValorInventario').showModal();
+    });
+
     document.querySelectorAll('[data-relacion-inventario]').forEach((relacion) => {
         const select = relacion.querySelector('[data-relacion-select]');
         const nombre = relacion.querySelector('[data-relacion-nombre]');

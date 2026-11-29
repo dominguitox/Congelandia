@@ -3,7 +3,26 @@
    =========================================================
    La pagina usa los componentes globales (page, stats-grid,
    panel, data-table). Aqui van solo los ajustes propios.
-   ========================================================= */
+ ========================================================= */
+
+.inventario-valor-abrir { margin-top: 0.5rem; }
+
+#detalleValorInventario {
+    width: min(900px, 95vw);
+    max-height: 90vh;
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    overscroll-behavior: contain;
+}
+
+#detalleValorInventario::backdrop {
+    background: rgb(0 0 0 / 55%);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+#detalleValorInventario form { margin-top: 1rem; }
 
 .inventario-ofertas-trigger--active {
     border-color: var(--color-primary-soft);
