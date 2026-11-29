@@ -28,6 +28,18 @@
     max-width: 100%;
 }
 
+.inventario-tabla {
+    table-layout: fixed;
+    min-width: 1300px;
+}
+.inventario-col-alerta { width: 10%; }
+.inventario-col-nombre { width: 20%; }
+.inventario-col-categoria, .inventario-col-proveedor { width: 14%; }
+.inventario-col-costo { width: 9%; }
+.inventario-col-precio { width: 10%; }
+.inventario-col-stock { width: 8%; }
+.inventario-col-acciones { width: 15%; }
+.inventario-tabla td { overflow-wrap: anywhere; }
 .inventario-tabla th form { margin: 0; }
 
 .inventario-orden {

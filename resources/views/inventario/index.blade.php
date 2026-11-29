@@ -172,14 +172,19 @@
 
         <div class="panel-body panel-body--flush">
 
-            <div class="data-table-wrap">
+            <div class="data-table-wrap" role="region" aria-labelledby="inventarioTablaTitulo" tabindex="0">
 
                 <table class="data-table inventario-tabla">
-                    <caption class="visually-hidden">Productos del inventario</caption>
+                    <caption id="inventarioTablaTitulo" class="visually-hidden">Productos del inventario</caption>
+                    <colgroup>
+                        <col class="inventario-col-alerta"><col class="inventario-col-nombre">
+                        <col class="inventario-col-categoria"><col class="inventario-col-proveedor">
+                        <col class="inventario-col-costo"><col class="inventario-col-precio">
+                        <col class="inventario-col-stock"><col class="inventario-col-acciones">
+                    </colgroup>
                     <thead>
                         <tr>
-                            <th>Alerta</th>
-                            @foreach (['nombre' => 'Producto', 'categoria' => 'Categoría'] as $columna => $etiqueta)
+                            @foreach (['alerta' => 'Alerta', 'nombre' => 'Producto', 'categoria' => 'Categoría', 'proveedor' => 'Proveedor', 'costo' => 'Costo', 'precio' => 'Precio Venta', 'stock' => 'Stock'] as $columna => $etiqueta)
                                 <th scope="col" @if($orden === $columna) aria-sort="{{ $direccion === 'asc' ? 'ascending' : 'descending' }}" @endif>
                                     <form method="GET" action="{{ route('inventario.index') }}" class="inventario-orden-form">
                                         <input type="hidden" name="buscar" value="{{ $buscar }}">
@@ -189,11 +194,7 @@
                                     </form>
                                 </th>
                             @endforeach
-                            <th>Proveedor</th>
-                            <th class="col-acciones">Costo</th>
-                            <th class="col-acciones">Precio Venta</th>
-                            <th class="text-center">Stock</th>
-                            <th class="col-acciones">Acciones</th>
+                            <th scope="col" class="col-acciones">Acciones</th>
                         </tr>
                     </thead>
 

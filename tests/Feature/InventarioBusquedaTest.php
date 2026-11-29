@@ -2,6 +2,7 @@
 
 use App\Models\Categoria;
 use App\Models\Producto;
+use App\Models\Proveedor;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 
@@ -41,6 +42,32 @@ test('ordena ambas columnas en ambos sentidos con desempate por codigo', functio
     ['categoria', 'desc', ['C', 'A', 'B']],
 ]);
 
+test('ordena alertas, proveedor y valores numericos en ambos sentidos', function (string $orden, string $direccion, array $esperado) {
+    $proveedorA = Proveedor::create(['nombre' => 'Alfa']);
+    $proveedorZ = Proveedor::create(['nombre' => 'Zeta']);
+    foreach ([
+        ['codigo' => 'A', 'nombre' => 'Uno', 'precioVenta' => 20, 'stockInicial' => 12, 'precioCompra' => 12, 'idProveedor' => $proveedorZ->idProveedor],
+        ['codigo' => 'B', 'nombre' => 'Dos', 'precioVenta' => 100, 'stockInicial' => 2, 'precioCompra' => 2, 'idProveedor' => $proveedorA->idProveedor],
+    ] as $datos) {
+        $this->post(route('productos.crearProducto'), $datos)->assertSessionHasNoErrors();
+    }
+    Producto::create(['codigo' => 'C', 'nombre' => 'Tres']);
+    $this->get(route('inventario.index', compact('orden', 'direccion')))->assertOk()
+        ->assertViewHas('productosPagina', fn ($pagina) => $pagina->pluck('codigo')->all() === $esperado)
+        ->assertSee('name="orden" value="'.$orden.'"', false);
+})->with([
+    ['alerta', 'asc', ['C', 'B', 'A']],
+    ['alerta', 'desc', ['A', 'B', 'C']],
+    ['proveedor', 'asc', ['B', 'C', 'A']],
+    ['proveedor', 'desc', ['A', 'C', 'B']],
+    ['costo', 'asc', ['C', 'B', 'A']],
+    ['costo', 'desc', ['A', 'B', 'C']],
+    ['precio', 'asc', ['C', 'A', 'B']],
+    ['precio', 'desc', ['B', 'A', 'C']],
+    ['stock', 'asc', ['C', 'B', 'A']],
+    ['stock', 'desc', ['A', 'B', 'C']],
+]);
+
 test('pagina luego de filtrar y conserva parametros en enlaces', function () {
     for ($i = 1; $i <= 60; $i++) {
         Producto::create(['codigo' => sprintf('C%02d', $i), 'nombre' => sprintf('Helado %02d', $i)]);
@@ -50,6 +77,19 @@ test('pagina luego de filtrar y conserva parametros en enlaces', function () {
             && $pagina->first()->codigo === 'C10' && str_contains($pagina->url(1), 'direccion=desc')
             && str_contains($pagina->url(1), 'buscar=Helado'))
         ->assertViewHas('productos', fn ($productos) => $productos->count() === 60);
+});
+
+test('ordena stock en el catalogo completo antes de paginar', function () {
+    for ($i = 1; $i <= 51; $i++) {
+        Producto::create(['codigo' => sprintf('C%02d', $i), 'nombre' => sprintf('Helado %02d', $i)]);
+    }
+    $this->post(route('productos.crearProducto'), [
+        'codigo' => 'Z', 'nombre' => 'Helado con stock', 'precioVenta' => 100,
+        'stockInicial' => 12, 'precioCompra' => 50,
+    ])->assertSessionHasNoErrors();
+    $this->get(route('inventario.index', ['buscar' => 'Helado', 'orden' => 'stock', 'direccion' => 'desc']))
+        ->assertOk()->assertViewHas('productosPagina', fn ($pagina) => $pagina->total() === 52
+            && $pagina->first()->codigo === 'Z' && str_contains($pagina->url(2), 'orden=stock'));
 });
 
 test('rechaza parametros de orden y busqueda invalidos', function () {

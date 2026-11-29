@@ -153,7 +153,7 @@ class ProductoController extends Controller
         abort_if($pagina === false, 404, 'La página solicitada no existe.');
         $parametros = validator($request->query(), [
             'buscar' => ['nullable', 'string', 'max:100'],
-            'orden' => ['nullable', 'in:nombre,categoria'],
+            'orden' => ['nullable', 'in:alerta,nombre,categoria,proveedor,costo,precio,stock'],
             'direccion' => ['nullable', 'in:asc,desc'],
         ])->validate();
         $buscar = trim($parametros['buscar'] ?? '');
@@ -182,9 +182,18 @@ class ProductoController extends Controller
             || str_contains(mb_strtolower($producto->nombre), $termino)
             || str_contains(mb_strtolower($producto->codigo), $termino))
             ->sort(function ($a, $b) use ($orden, $direccion) {
-                $valorA = $orden === 'categoria' ? ($a->categoria ?? 'Sin categoría') : $a->nombre;
-                $valorB = $orden === 'categoria' ? ($b->categoria ?? 'Sin categoría') : $b->nombre;
-                $comparacion = strcmp(mb_strtolower($valorA), mb_strtolower($valorB));
+                $valor = fn ($producto) => match ($orden) {
+                    'alerta' => $producto->stock == 0 ? 0 : ($producto->stock < 10 ? 1 : 2),
+                    'categoria' => mb_strtolower($producto->categoria ?? 'Sin categoría'),
+                    'proveedor' => mb_strtolower($producto->proveedor ?? 'Sin proveedor'),
+                    'costo' => (float) ($producto->costo ?? 0),
+                    'precio' => (float) ($producto->precio ?? 0),
+                    'stock' => (int) ($producto->stock ?? 0),
+                    default => mb_strtolower($producto->nombre),
+                };
+                $valorA = $valor($a);
+                $valorB = $valor($b);
+                $comparacion = is_string($valorA) ? strcmp($valorA, $valorB) : ($valorA <=> $valorB);
 
                 return ($direccion === 'desc' ? -$comparacion : $comparacion) ?: strcmp($a->codigo, $b->codigo);
             })->values();
