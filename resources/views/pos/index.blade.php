@@ -46,7 +46,7 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <path d="m21 21-4.3-4.3"></path>
                         </svg>
-                        <input type="text" id="buscarProducto" placeholder="Buscar por código o nombre..." autocomplete="off">
+                        <input type="text" id="buscarProducto" aria-label="Buscar por código o nombre" placeholder="Buscar por código o nombre..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
                     </div>
                     <div class="pos-vistas" role="group" aria-label="Vista de productos">
                         <button type="button" data-vista-productos="cuadricula" aria-pressed="true">Cuadrícula</button>
@@ -128,6 +128,7 @@
                     @endforelse
 
                 </div>
+                <p id="pos-sin-resultados" class="pos-vacio" role="status" hidden>No se encontraron productos para esta búsqueda.</p>
 
             </div>
 
