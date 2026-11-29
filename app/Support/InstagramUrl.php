@@ -4,6 +4,15 @@ namespace App\Support;
 
 class InstagramUrl
 {
+    public static function label(string $url): string
+    {
+        $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        return preg_match('/^[a-zA-Z0-9_](?:[a-zA-Z0-9_.]{0,28}[a-zA-Z0-9_])?$/D', $path)
+            ? '@'.$path
+            : 'Instagram';
+    }
+
     public static function from(mixed $value): ?string
     {
         if (! is_string($value) || ($value = trim($value)) === '') {

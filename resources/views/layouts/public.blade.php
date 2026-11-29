@@ -195,7 +195,7 @@
                         <li>{{ $contacto['horario'] }}</li>
                         @if($instagramUrl)
                             <li>
-                                <a href="{{ $instagramUrl }}" target="_blank" rel="noopener">Instagram</a>
+                                <a href="{{ $instagramUrl }}" target="_blank" rel="noopener">{{ \App\Support\InstagramUrl::label($instagramUrl) }}</a>
                             </li>
                         @endif
                     </ul>
