@@ -169,17 +169,19 @@ class ProductoController extends Controller
             return redirect()->back()->with('error', 'Error: '.$e->getMessage());
         }
 
-        abort_if($pagina > max(1, (int) ceil($productos->count() / 50)), 404, 'La página solicitada no existe.');
+        $stockAlerta = $request->query('stock') === 'alerta';
+        $productosFiltrados = $stockAlerta ? $productos->filter(fn ($producto) => $producto->stock < 10)->values() : $productos;
+        abort_if($pagina > max(1, (int) ceil($productosFiltrados->count() / 50)), 404, 'La página solicitada no existe.');
         // Los formularios y totales usan el catálogo completo; solo se pagina la tabla.
         $productosPagina = (new LengthAwarePaginator(
-            $productos->forPage($pagina, 50)->values(),
-            $productos->count(),
+            $productosFiltrados->forPage($pagina, 50)->values(),
+            $productosFiltrados->count(),
             50,
             $pagina,
             ['path' => $request->url()],
         ))->withQueryString();
 
-        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas'));
+        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas', 'stockAlerta'));
     }
 
     public function registrarIngreso(Request $request)

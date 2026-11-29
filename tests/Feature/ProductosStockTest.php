@@ -54,6 +54,19 @@ test('producto sin movimientos tiene stock cero y no inventa precio ni proveedor
         ->and($producto->proveedor)->toBeNull()->and($producto->costo)->toBeNull();
 });
 
+test('el filtro de alerta conserva el criterio del dashboard antes de paginar', function () {
+    ingresoStock($this, 10);
+    foreach (range(1, 51) as $numero) {
+        Producto::create(['codigo' => 'BAJO-'.$numero, 'nombre' => 'Bajo '.$numero]);
+    }
+    $this->actingAs($this->user)->get(route('dashboard.index'))->assertOk()->assertViewHas('alertasActivas', 51);
+    $this->get(route('inventario.index', ['stock' => 'alerta']))->assertOk()
+        ->assertViewHas('productosPagina', fn ($p) => $p->total() === 51 && $p->count() === 50)
+        ->assertSee('Stock inferior a 10: 51 productos');
+    $this->get(route('inventario.index', ['stock' => 'alerta', 'page' => 2]))->assertOk()
+        ->assertViewHas('productosPagina', fn ($p) => $p->count() === 1);
+});
+
 test('costo y vencimiento corresponden al ultimo ingreso activo', function () {
     ingresoStock($this, 2)->update(['precioCompra' => 50]);
     $ultimo = ingresoStock($this, 3);

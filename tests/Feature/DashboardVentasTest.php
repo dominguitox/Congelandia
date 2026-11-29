@@ -65,3 +65,38 @@ test('una lista vacía o con diez ventas no muestra controles de paginación', f
         ->assertViewHas('salidasRecientes', fn ($pagina) => $pagina->count() === 10)
         ->assertDontSee('Ventas anteriores');
 });
+
+test('el resumen y el listado comparten corte y excluyen mermas y ventas eliminadas', function () {
+    $this->travelTo(\Carbon\Carbon::parse('2026-11-29 14:30:00', config('app.timezone')));
+    $venta = TipoSalida::create(['nombre' => 'Venta']);
+    $merma = TipoSalida::create(['nombre' => 'Merma por Daño']);
+    foreach (range(1, 52) as $numero) {
+        Salida::create(['fecha' => now()->subMinute(), 'idTipo' => $venta->idTipo, 'idUsuario' => $this->usuario->idUsuario, 'totalSalida' => 100]);
+    }
+    foreach ([
+        [now(), $merma->idTipo],
+        [now()->subDay(), $venta->idTipo],
+        [now()->addMinute(), $venta->idTipo],
+    ] as [$fecha, $tipo]) {
+        Salida::create(['fecha' => $fecha, 'idTipo' => $tipo, 'idUsuario' => $this->usuario->idUsuario, 'totalSalida' => 900]);
+    }
+    Salida::create(['fecha' => now(), 'idTipo' => $venta->idTipo, 'idUsuario' => $this->usuario->idUsuario, 'totalSalida' => 900])->delete();
+
+    $this->get(route('dashboard.index'))->assertOk()
+        ->assertViewHas('ordenesHoy', 52)->assertViewHas('totalVentasHoy', 5200)
+        ->assertSee('Ventas de hoy')->assertSee('Importe vendido hoy');
+    $url = route('dashboard.ventas', ['corte' => now()->format('Y-m-d H:i:s')]);
+    $this->get($url)->assertOk()->assertViewHas('ventas', fn ($p) => $p->total() === 52 && $p->count() === 50)
+        ->assertSee('Ventas registradas: 52')->assertSee('no necesariamente el dinero cobrado');
+    $this->get($url.'&page=2')->assertOk()->assertViewHas('ventas', fn ($p) => $p->count() === 2);
+});
+
+test('el detalle diario es accesible a ambos roles y requiere autenticación', function () {
+    $corte = now()->format('Y-m-d H:i:s');
+    $this->get(route('dashboard.ventas', ['corte' => $corte]))->assertOk()
+        ->assertSee('No hay ventas registradas este día');
+    $this->usuario->update(['rol' => 'Administrador']);
+    $this->get(route('dashboard.ventas', ['corte' => $corte]))->assertOk();
+    auth()->logout();
+    $this->get(route('dashboard.ventas', ['corte' => $corte]))->assertRedirect(route('login'));
+});
