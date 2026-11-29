@@ -11,7 +11,9 @@
         $waUrl = $waNumero
             ? 'https://wa.me/' . $waNumero . '?text=' . urlencode('Hola Congelandia, quiero hacer una consulta.')
             : null;
-        $mapaUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($contacto['direccion']);
+        $mapaUrl = \App\Support\GoogleMapsUrl::validate($contacto['maps_url'] ?? null)
+            ?? 'https://www.google.com/maps/search/?api=1&query=' . urlencode($contacto['direccion']);
+        $mapaEmbedUrl = \App\Support\GoogleMapsUrl::validate($contacto['maps_embed_url'] ?? null, true);
         $telefonoUrl = 'tel:' . preg_replace('/\s+/', '', $contacto['telefono']);
     @endphp
 
@@ -151,6 +153,11 @@
                 </div>
 
                 <div class="pub-contact-side">
+                    @if($mapaEmbedUrl)
+                        <iframe class="pub-map-embed" src="{{ $mapaEmbedUrl }}"
+                            title="Ubicación de Congelandia en Google Maps" loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    @endif
                     <div class="pub-map">
                         <div>
                             <span class="pub-map__pin">

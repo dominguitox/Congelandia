@@ -9,5 +9,7 @@ return [
         'direccion' => env('PUBLIC_DIRECCION', 'Santiago, Chile'),
         'horario' => env('PUBLIC_HORARIO', 'Lunes a sábado, 10:00 a 20:00'),
         'instagram' => env('PUBLIC_INSTAGRAM', ''),
+        'maps_url' => env('PUBLIC_MAPS_URL', ''),
+        'maps_embed_url' => env('PUBLIC_MAPS_EMBED_URL', ''),
     ],
 ];
