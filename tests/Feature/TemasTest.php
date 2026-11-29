@@ -53,7 +53,6 @@ test('resuelve tema y color con compatibilidad y valores seguros', function ($th
 test('el acceso aplica las doce combinaciones sin alterar los temas del sitio publico', function () {
     Artisan::call('migrate:fresh');
     $this->withoutVite();
-    config(['public.estilo_default' => 'hielo', 'public.selector_estilos' => true]);
 
     foreach (['congelandia', 'md3', 'win7'] as $style) {
         foreach (['base', 'esmeralda', 'aurora', 'coral'] as $color) {
@@ -68,8 +67,8 @@ test('el acceso aplica las doce combinaciones sin alterar los temas del sitio pu
             }
 
             $this->get('/contacto?estilo=feria')->assertOk()
-                ->assertSee('data-estilo="feria"', false)
-                ->assertSee('has-stylebar')
+                ->assertSee('data-estilo="hielo"', false)
+                ->assertDontSee('has-stylebar')
                 ->assertDontSee('class="bg-light win7"', false)
                 ->assertDontSee('data-theme=', false)
                 ->assertDontSee('data-color=', false);
