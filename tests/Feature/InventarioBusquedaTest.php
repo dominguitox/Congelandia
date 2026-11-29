@@ -70,6 +70,10 @@ test('el valor global y su detalle no cambian al buscar ni al paginar', function
         $this->get(route('inventario.index', $parametros))->assertOk()
             ->assertViewHas('valorInventario', fn ($valor) => $valor['totalCentavos'] === 300150
                 && $valor['productos']->first()['subtotalCentavos'] === 300150)
-            ->assertSee('$3.001,50');
+            ->assertSee('$3.001,50')
+            ->assertSee('Valor de compra')
+            ->assertSee('No disponible')
+            ->assertSee('el último costo no permite valorar con certeza los lotes existentes')
+            ->assertDontSee('Detalle del valor potencial de venta');
     }
 });

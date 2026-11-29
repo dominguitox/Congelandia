@@ -115,44 +115,36 @@
             </div>
         </div>
 
-        <div class="stat-tile">
-            <div class="stat-tile-info">
+        <button type="button" class="stat-tile stat-tile--link inventario-valor-abrir" id="abrirValorInventario" aria-haspopup="dialog" aria-controls="detalleValorInventario">
+            <span class="stat-tile-info">
                 <span>Valor potencial de venta</span>
                 <strong>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</strong>
-                <button type="button" class="btn-outline inventario-valor-abrir" id="abrirValorInventario">Ver detalle</button>
-            </div>
-            <div class="card-icon stat-icon-ingreso">
+            </span>
+            <span class="card-icon stat-icon-ingreso">
                 <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 1v22"/>
                     <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                 </svg>
-            </div>
-        </div>
+            </span>
+        </button>
 
     </div>
 
     <dialog id="detalleValorInventario" aria-labelledby="tituloValorInventario">
-        <h1 id="tituloValorInventario">Valor potencial de venta</h1>
-        <p>Suma de stock actual × precio de venta vigente del catálogo, sin descuentos ni ofertas. Incluye todo el catálogo, independientemente de la página o búsqueda.</p>
-        <p>No es costo de compra ni ganancia: el costo disponible corresponde al último ingreso y no permite valorar con certeza las existencias por lote.</p>
-        @if ($valorInventario['excluidos'])
-            <p>{{ $valorInventario['excluidos'] }} producto(s) excluido(s) por stock o precio no disponible o no válido.</p>
-        @endif
-        <div class="data-table-wrap">
-            <table class="data-table">
-                <caption>Detalle del valor potencial de venta</caption>
-                <thead><tr><th scope="col">Producto</th><th scope="col">Stock</th><th scope="col">Precio unitario</th><th scope="col">Subtotal</th></tr></thead>
-                <tbody>
-                    @forelse ($valorInventario['productos'] as $detalle)
-                        <tr><td>{{ $detalle['nombre'] }} ({{ $detalle['codigo'] }})</td><td>{{ $detalle['stock'] }}</td><td>${{ number_format($detalle['precio'], 2, ',', '.') }}</td><td>${{ number_format($detalle['subtotalCentavos'] / 100, 2, ',', '.') }}</td></tr>
-                    @empty
-                        <tr><td colspan="4">No hay productos con valores utilizables.</td></tr>
-                    @endforelse
-                </tbody>
-                <tfoot><tr><th scope="row" colspan="3">Total</th><td>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</td></tr></tfoot>
-            </table>
+        <div class="inventario-valor-cabecera">
+            <h1 id="tituloValorInventario">Valor del inventario</h1>
+            <form method="dialog"><button type="submit" class="inventario-valor-cerrar" aria-label="Cerrar" autofocus>&times;</button></form>
         </div>
-        <form method="dialog"><button class="btn-outline" autofocus>Cerrar</button></form>
+        <div class="inventario-valor-contenido">
+            <dl class="inventario-valor-resumen">
+                <div><dt>Valor potencial de venta</dt><dd>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</dd></div>
+                <div><dt>Valor de compra</dt><dd>No disponible</dd></div>
+            </dl>
+            <p>Venta: stock × precio vigente, sin ofertas. Compra: el último costo no permite valorar con certeza los lotes existentes.</p>
+            @if ($valorInventario['excluidos'])
+                <p>{{ $valorInventario['excluidos'] }} producto(s) excluido(s) de la venta por stock o precio no válido o no disponible.</p>
+            @endif
+        </div>
     </dialog>
 
 
@@ -169,7 +161,7 @@
             </div>
             <form method="GET" action="{{ route('inventario.index') }}" class="inventario-busqueda" role="search">
                 <label for="buscarInventario">Buscar por nombre o código</label>
-                <input type="search" id="buscarInventario" name="buscar" value="{{ $buscar }}" maxlength="100">
+                <input class="form-control" type="search" id="buscarInventario" name="buscar" value="{{ $buscar }}" maxlength="100">
                 <input type="hidden" name="orden" value="{{ $orden }}">
                 <input type="hidden" name="direccion" value="{{ $direccion }}">
                 <button type="submit" class="btn-outline">Buscar</button>
@@ -183,7 +175,7 @@
 
             <div class="data-table-wrap">
 
-                <table class="data-table">
+                <table class="data-table inventario-tabla">
                     <caption class="visually-hidden">Productos del inventario</caption>
                     <thead>
                         <tr>
