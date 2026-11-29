@@ -31,7 +31,9 @@ test('expone los datos secundarios y todos los ordenes en el formato compacto', 
     Producto::create(['codigo' => 'MOVIL-1', 'nombre' => 'Producto móvil']);
     $respuesta = $this->get(route('inventario.index', ['orden' => 'stock', 'direccion' => 'desc']));
     $respuesta->assertOk()->assertSee('inventario-orden-compacto', false)
-        ->assertSee('Ver detalle')->assertSee('Sin proveedor')->assertSee('Sin categoría')
+        ->assertSee('aria-label="Ver detalle de Producto móvil (MOVIL-1)"', false)
+        ->assertSee('data-proveedor="Sin proveedor"', false)->assertSee('data-categoria="Sin categoría"', false)
+        ->assertSee('id="detalleProductoInventario"', false)
         ->assertSee('option value="stock" selected', false)
         ->assertSee('option value="desc" selected', false);
     foreach (['alerta', 'nombre', 'categoria', 'proveedor', 'costo', 'precio', 'stock'] as $columna) {

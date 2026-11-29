@@ -216,7 +216,13 @@
                     <tbody>
                         @forelse($productosPagina as $producto)
 
-                            <tr>
+                            <tr class="inventario-fila" data-nombre="{{ $producto->nombre }}" data-codigo="{{ $producto->codigo }}"
+                                data-categoria="{{ $producto->categoria ?? 'Sin categoría' }}"
+                                data-proveedor="{{ $producto->proveedor ?? 'Sin proveedor' }}"
+                                data-costo="${{ number_format($producto->costo ?? 0, 0, ',', '.') }}"
+                                data-precio="${{ number_format($producto->precio ?? 0, 0, ',', '.') }}"
+                                data-stock="{{ number_format($producto->stock ?? 0, 0, ',', '.') }}"
+                                data-alerta="{{ $producto->stock == 0 ? 'Sin Stock' : ($producto->stock < 10 ? 'Bajo Stock' : 'Stock OK') }}">
                                 <td>
                                     @if($producto->stock == 0)
                                         <span class="pill pill--danger">Sin Stock</span>
@@ -228,7 +234,7 @@
                                 </td>
 
                                 <td>
-                                    <span class="celda-principal">{{ $producto->nombre }}</span>
+                                    <button type="button" class="celda-principal inventario-producto-detalle" aria-haspopup="dialog" aria-controls="detalleProductoInventario" aria-label="Ver detalle de {{ $producto->nombre }} ({{ $producto->codigo }})">{{ $producto->nombre }}</button>
                                     <span class="celda-sub">{{ $producto->codigo }}</span>
                                     <span class="inventario-alerta-compacta">
                                         @if($producto->stock == 0)
@@ -239,15 +245,6 @@
                                             <span class="pill pill--success">Stock OK</span>
                                         @endif
                                     </span>
-                                    <details class="inventario-detalle-compacto">
-                                        <summary>Ver detalle <span class="visually-hidden">de {{ $producto->nombre }} ({{ $producto->codigo }})</span></summary>
-                                        <dl>
-                                            <div class="inventario-detalle-categoria"><dt>Categoría</dt><dd>{{ $producto->categoria ?? 'Sin categoría' }}</dd></div>
-                                            <div><dt>Proveedor</dt><dd>{{ $producto->proveedor ?? 'Sin proveedor' }}</dd></div>
-                                            <div><dt>Costo</dt><dd>${{ number_format($producto->costo ?? 0, 0, ',', '.') }}</dd></div>
-                                            <div class="inventario-detalle-precio"><dt>Precio venta</dt><dd>${{ number_format($producto->precio ?? 0, 0, ',', '.') }}</dd></div>
-                                        </dl>
-                                    </details>
                                 </td>
 
                                 <td>{{ $producto->categoria ?? 'Sin categoría' }}</td>
@@ -326,6 +323,25 @@
         </div>
 
     </div>
+
+    <dialog id="detalleProductoInventario" aria-labelledby="tituloDetalleProducto">
+        <div class="inventario-valor-cabecera">
+            <h1 id="tituloDetalleProducto">Detalle del producto</h1>
+            <form method="dialog"><button type="submit" class="inventario-valor-cerrar" aria-label="Cerrar" autofocus>&times;</button></form>
+        </div>
+        <div class="inventario-valor-contenido">
+            <dl class="inventario-valor-resumen inventario-producto-resumen">
+                <div><dt>Producto</dt><dd data-detalle-producto="nombre"></dd></div>
+                <div><dt>Código</dt><dd data-detalle-producto="codigo"></dd></div>
+                <div><dt>Alerta</dt><dd data-detalle-producto="alerta"></dd></div>
+                <div><dt>Categoría</dt><dd data-detalle-producto="categoria"></dd></div>
+                <div><dt>Proveedor</dt><dd data-detalle-producto="proveedor"></dd></div>
+                <div><dt>Costo</dt><dd data-detalle-producto="costo"></dd></div>
+                <div><dt>Precio de venta</dt><dd data-detalle-producto="precio"></dd></div>
+                <div><dt>Stock</dt><dd data-detalle-producto="stock"></dd></div>
+            </dl>
+        </div>
+    </dialog>
 
     <div id="inventarioPaginacion">
         @if($productosPagina->hasPages())

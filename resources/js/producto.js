@@ -24,6 +24,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const estadoOrden = document.getElementById('inventarioOrdenEstado');
     let solicitudOrden;
 
+    tablaInventario?.addEventListener('click', (event) => {
+        const fila = event.target.closest('.inventario-fila');
+        if (!fila || (event.target.closest('button, a, input, select, textarea') && !event.target.closest('.inventario-producto-detalle'))) return;
+        const detalle = document.getElementById('detalleProductoInventario');
+        detalle.querySelectorAll('[data-detalle-producto]').forEach((campo) => {
+            campo.textContent = fila.dataset[campo.dataset.detalleProducto] ?? '';
+        });
+        fila.querySelector('.inventario-producto-detalle').focus();
+        detalle.showModal();
+    });
+
     async function actualizarOrden(url, guardarHistorial, columnaEnfocada = null) {
         solicitudOrden?.abort();
         const solicitud = new AbortController();
