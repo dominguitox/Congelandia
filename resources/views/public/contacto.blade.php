@@ -6,7 +6,6 @@
 @section('content')
     @php
         $contacto = config('public.contacto');
-        $instagramUrl = \App\Support\InstagramUrl::from($contacto['instagram']);
         $waNumero = preg_replace('/\D+/', '', (string) $contacto['whatsapp']);
         $waUrl = $waNumero
             ? 'https://wa.me/' . $waNumero . '?text=' . urlencode('Hola Congelandia, quiero hacer una consulta.')
@@ -179,29 +178,6 @@
                         </a>
                     </div>
 
-                    <div class="pub-card pub-contact-note">
-                        <h2>Antes de venir</h2>
-                        <p>
-                            Escríbenos antes de acercarte para confirmar stock y horario de retiro.
-                            Así te aseguramos que lo que buscas esté disponible.
-                        </p>
-
-                        @if($instagramUrl)
-                            <a class="pub-link-arrow" href="{{ $instagramUrl }}" target="_blank"
-                                rel="noopener">
-                                Revisar Instagram
-                            </a>
-                        @else
-                            <a class="pub-link-arrow" href="{{ route('public.catalogo') }}">
-                                Ver el catálogo
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                                    stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M5 12h14M13 6l6 6-6 6" />
-                                </svg>
-                            </a>
-                        @endif
-                    </div>
                 </div>
             </div>
         </div>

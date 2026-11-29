@@ -16,9 +16,6 @@ test('los enlaces públicos de Instagram se normalizan o se omiten', function ($
             $response->assertSee('href="'.$expected.'"', false);
             $label = str_contains($expected, '/p/') ? 'Instagram' : '@congelandia'.(str_contains($expected, 'congelandia_talca') ? '_talca' : '.talca');
             $response->assertSee('>'.$label.'</a>', false);
-            if ($page === '/contacto') {
-                expect(substr_count($response->getContent(), 'href="'.$expected.'"'))->toBe(2);
-            }
         }
     }
 })->with([

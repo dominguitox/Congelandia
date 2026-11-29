@@ -13,7 +13,8 @@ test('contacto muestra el enlace y el mapa insertado configurados', function () 
         ->assertSee('href="'.$link.'"', false)
         ->assertSee('src="'.$embed.'"', false)
         ->assertSee('title="Ubicación de Congelandia en Google Maps"', false)
-        ->assertSee('loading="lazy"', false);
+        ->assertSee('loading="lazy"', false)
+        ->assertDontSee('Antes de venir');
 });
 
 test('contacto rechaza enlaces de mapas inseguros y usa la dirección como alternativa', function ($link, $embed) {
