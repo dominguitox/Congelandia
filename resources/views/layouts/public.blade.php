@@ -6,38 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     @php
-        $estilos = [
-            'fresco' => 'Fresco',
-            'feria' => 'Feria',
-            'hielo' => 'Hielo',
-        ];
-
-        $estiloSesion = session('public_estilo', config('public.estilo_default', 'fresco'));
-
-        // "mercado" fue la primera propuesta; ahora se llama "feria".
-        if ($estiloSesion === 'mercado') {
-            $estiloSesion = 'feria';
-        }
-
-        $estiloQuery = request()->query('estilo');
-
-        if ($estiloQuery === 'mercado') {
-            $estiloQuery = 'feria';
-        }
-
-        if (is_string($estiloQuery) && array_key_exists($estiloQuery, $estilos)) {
-            session(['public_estilo' => $estiloQuery]);
-            $estiloSesion = $estiloQuery;
-        }
-
-        $estilo = array_key_exists($estiloSesion, $estilos) ? $estiloSesion : 'fresco';
-
-        if (request()->has('selector')) {
-            session(['public_selector' => request()->boolean('selector')]);
-        }
-
-        $mostrarSelector = config('public.selector_estilos', false) && session('public_selector', true);
-
         $contacto = config('public.contacto');
         $instagramUrl = \App\Support\InstagramUrl::from($contacto['instagram']);
         $whatsappNumero = preg_replace('/\D+/', '', (string) $contacto['whatsapp']);
@@ -63,7 +31,7 @@
     @vite([
         'resources/css/app.css',
         'resources/css/public.css',
-        "resources/css/public-temas/{$estilo}.css",
+        'resources/css/public-temas/hielo.css',
         'resources/js/app.js',
     ])
 
@@ -72,7 +40,7 @@
     @php($conSesion = auth()->check() || session()->has('usuario') || session()->has('user') || session()->has('idUsuario'))
 </head>
 
-<body class="pub-body d-flex flex-column min-vh-100 {{ $conSesion ? 'public-con-sesion' : '' }} {{ $mostrarSelector ? 'has-stylebar' : '' }}" data-estilo="{{ $estilo }}">
+<body class="pub-body d-flex flex-column min-vh-100 {{ $conSesion ? 'public-con-sesion' : '' }}" data-estilo="hielo">
     @php($usuarioSesion = session('usuario'))
     @php($nombreSesion = auth()->user()->nombre ?? (is_object($usuarioSesion) ? ($usuarioSesion->nombre ?? 'Usuario') : 'Usuario'))
 
@@ -245,23 +213,6 @@
             </div>
         </div>
     </footer>
-
-    @if($mostrarSelector)
-        <div class="pub-stylebar" role="group" aria-label="Vista previa de estilos">
-            <span class="pub-stylebar__label">Vista previa</span>
-
-            @foreach($estilos as $clave => $nombre)
-                <a class="pub-stylebar__btn {{ $estilo === $clave ? 'is-active' : '' }}"
-                    href="{{ request()->fullUrlWithQuery(['estilo' => $clave]) }}"
-                    @if($estilo === $clave) aria-current="true" @endif>
-                    {{ $nombre }}
-                </a>
-            @endforeach
-
-            <a class="pub-stylebar__close" href="{{ request()->fullUrlWithQuery(['selector' => 0]) }}"
-                aria-label="Ocultar selector de estilos">&times;</a>
-        </div>
-    @endif
 
     @stack('scripts')
 </body>
