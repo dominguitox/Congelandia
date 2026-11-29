@@ -151,7 +151,7 @@
          SECCION INVENTARIO
     ====================================================== --}}
 
-    <div class="panel">
+    <div class="panel inventario-panel">
 
         <div class="panel-head">
             <div>
