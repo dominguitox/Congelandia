@@ -39,6 +39,7 @@
         $mostrarSelector = config('public.selector_estilos', false) && session('public_selector', true);
 
         $contacto = config('public.contacto');
+        $instagramUrl = \App\Support\InstagramUrl::from($contacto['instagram']);
         $whatsappNumero = preg_replace('/\D+/', '', (string) $contacto['whatsapp']);
         $whatsappUrl = $whatsappNumero
             ? 'https://wa.me/' . $whatsappNumero . '?text=' . urlencode('Hola Congelandia, quiero hacer una consulta.')
@@ -224,9 +225,9 @@
                         </li>
                         <li>{{ $contacto['direccion'] }}</li>
                         <li>{{ $contacto['horario'] }}</li>
-                        @if($contacto['instagram'])
+                        @if($instagramUrl)
                             <li>
-                                <a href="{{ $contacto['instagram'] }}" target="_blank" rel="noopener">Instagram</a>
+                                <a href="{{ $instagramUrl }}" target="_blank" rel="noopener">Instagram</a>
                             </li>
                         @endif
                     </ul>

@@ -6,6 +6,7 @@
 @section('content')
     @php
         $contacto = config('public.contacto');
+        $instagramUrl = \App\Support\InstagramUrl::from($contacto['instagram']);
         $waNumero = preg_replace('/\D+/', '', (string) $contacto['whatsapp']);
         $waUrl = $waNumero
             ? 'https://wa.me/' . $waNumero . '?text=' . urlencode('Hola Congelandia, quiero hacer una consulta.')
@@ -178,8 +179,8 @@
                             Así te aseguramos que lo que buscas esté disponible.
                         </p>
 
-                        @if($contacto['instagram'])
-                            <a class="pub-link-arrow" href="{{ $contacto['instagram'] }}" target="_blank"
+                        @if($instagramUrl)
+                            <a class="pub-link-arrow" href="{{ $instagramUrl }}" target="_blank"
                                 rel="noopener">
                                 Revisar Instagram
                             </a>
