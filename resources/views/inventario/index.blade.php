@@ -13,7 +13,6 @@
     $totalProductos = $listaProductos->count();
     $productosSinStock = $listaProductos->where('stock', 0)->count();
     $productosBajoStock = $listaProductos->where('stock', '>', 0)->where('stock', '<', 10)->count();
-    $valorInventario = $listaProductos->sum(fn ($p) => ($p->stock ?? 0) * ($p->precio ?? 0));
 @endphp
 
 <div class="page" data-modal-error="{{ old('_modal') }}">
@@ -116,58 +115,121 @@
             </div>
         </div>
 
-        <div class="stat-tile">
-            <div class="stat-tile-info">
-                <span>Valor de Inventario</span>
-                <strong>${{ number_format($valorInventario, 0, ',', '.') }}</strong>
-            </div>
-            <div class="card-icon stat-icon-ingreso">
+        <button type="button" class="stat-tile stat-tile--link inventario-valor-abrir" id="abrirValorInventario" aria-haspopup="dialog" aria-controls="detalleValorInventario">
+            <span class="stat-tile-info">
+                <span>Valor potencial de venta</span>
+                <strong>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</strong>
+            </span>
+            <span class="card-icon stat-icon-ingreso">
                 <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 1v22"/>
                     <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                 </svg>
-            </div>
-        </div>
+            </span>
+        </button>
 
     </div>
+
+    <dialog id="detalleValorInventario" aria-labelledby="tituloValorInventario">
+        <div class="inventario-valor-cabecera">
+            <h1 id="tituloValorInventario">Valor del inventario</h1>
+            <form method="dialog"><button type="submit" class="inventario-valor-cerrar" aria-label="Cerrar" autofocus>&times;</button></form>
+        </div>
+        <div class="inventario-valor-contenido">
+            <dl class="inventario-valor-resumen">
+                <div><dt>Valor potencial de venta</dt><dd>${{ number_format($valorInventario['totalCentavos'] / 100, 2, ',', '.') }}</dd></div>
+                <div><dt>Valor de compra</dt><dd>No disponible</dd></div>
+            </dl>
+            @if ($valorInventario['excluidos'])
+                <p>{{ $valorInventario['excluidos'] }} producto(s) excluido(s) de la venta por stock o precio no válido o no disponible.</p>
+            @endif
+        </div>
+    </dialog>
 
 
     {{-- =====================================================
          SECCION INVENTARIO
     ====================================================== --}}
 
-    <div class="panel">
+    <div class="panel inventario-panel">
 
         <div class="panel-head">
             <div>
                 <h3>Productos registrados</h3>
-                <p>Lista completa del catálogo y su disponibilidad</p>
+                @if($stockAlerta)
+                    <p>Stock inferior a 10: {{ $productosPagina->total() }} productos. <a href="{{ route('inventario.index', ['buscar' => $buscar, 'orden' => $orden, 'direccion' => $direccion]) }}">Quitar filtro</a></p>
+                @else
+                    <p>Lista completa del catálogo y su disponibilidad</p>
+                @endif
             </div>
+            <form method="GET" action="{{ route('inventario.index') }}" class="inventario-busqueda" role="search">
+                <label for="buscarInventario">Buscar por nombre o código</label>
+                <input class="form-control" type="search" id="buscarInventario" name="buscar" value="{{ $buscar }}" maxlength="100">
+                <input type="hidden" name="orden" value="{{ $orden }}">
+                <input type="hidden" name="direccion" value="{{ $direccion }}">
+                @if($stockAlerta)<input type="hidden" name="stock" value="alerta">@endif
+                <button type="submit" class="btn-outline">Buscar</button>
+                @if ($buscar !== '')
+                    <a href="{{ route('inventario.index', array_filter(['orden' => $orden, 'direccion' => $direccion, 'stock' => $stockAlerta ? 'alerta' : null])) }}">Limpiar búsqueda</a>
+                @endif
+            </form>
+            <form method="GET" action="{{ route('inventario.index') }}" class="inventario-orden-compacto">
+                <input type="hidden" name="buscar" value="{{ $buscar }}">
+                @if($stockAlerta)<input type="hidden" name="stock" value="alerta">@endif
+                <label for="inventarioOrdenCompacto">Ordenar por</label>
+                <select id="inventarioOrdenCompacto" name="orden" class="form-select">
+                    @foreach (['alerta' => 'Alerta', 'nombre' => 'Producto', 'categoria' => 'Categoría', 'proveedor' => 'Proveedor', 'costo' => 'Costo', 'precio' => 'Precio de venta', 'stock' => 'Stock'] as $columna => $etiqueta)
+                        <option value="{{ $columna }}" @selected($orden === $columna)>{{ $etiqueta }}</option>
+                    @endforeach
+                </select>
+                <label for="inventarioDireccionCompacta">Dirección</label>
+                <select id="inventarioDireccionCompacta" name="direccion" class="form-select">
+                    <option value="asc" @selected($direccion === 'asc')>Ascendente</option>
+                    <option value="desc" @selected($direccion === 'desc')>Descendente</option>
+                </select>
+                <button type="submit" class="btn-outline">Ordenar</button>
+            </form>
         </div>
 
         <div class="panel-body panel-body--flush">
 
-            <div class="data-table-wrap">
+            <div class="data-table-wrap" role="region" aria-labelledby="inventarioTablaTitulo" tabindex="0">
 
-                <table class="data-table">
-
+                <table class="data-table inventario-tabla">
+                    <caption id="inventarioTablaTitulo" class="visually-hidden">Productos del inventario</caption>
+                    <colgroup>
+                        <col class="inventario-col-alerta"><col class="inventario-col-nombre">
+                        <col class="inventario-col-categoria"><col class="inventario-col-proveedor">
+                        <col class="inventario-col-costo"><col class="inventario-col-precio">
+                        <col class="inventario-col-stock"><col class="inventario-col-acciones">
+                    </colgroup>
                     <thead>
                         <tr>
-                            <th>Alerta</th>
-                            <th>Producto</th>
-                            <th>Categoría</th>
-                            <th>Proveedor</th>
-                            <th class="col-acciones">Costo</th>
-                            <th class="col-acciones">Precio Venta</th>
-                            <th class="text-center">Stock</th>
-                            <th class="col-acciones">Acciones</th>
+                            @foreach (['alerta' => 'Alerta', 'nombre' => 'Producto', 'categoria' => 'Categoría', 'proveedor' => 'Proveedor', 'costo' => 'Costo', 'precio' => 'Precio Venta', 'stock' => 'Stock'] as $columna => $etiqueta)
+                                <th scope="col" @if($orden === $columna) aria-sort="{{ $direccion === 'asc' ? 'ascending' : 'descending' }}" @endif>
+                                    <form method="GET" action="{{ route('inventario.index') }}" class="inventario-orden-form">
+                                        <input type="hidden" name="buscar" value="{{ $buscar }}">
+                                        @if($stockAlerta)<input type="hidden" name="stock" value="alerta">@endif
+                                        <input type="hidden" name="orden" value="{{ $columna }}">
+                                        <input type="hidden" name="direccion" value="{{ $orden === $columna && $direccion === 'asc' ? 'desc' : 'asc' }}">
+                                        <button type="submit" class="inventario-orden">{{ $etiqueta }} <span aria-hidden="true">{{ $orden === $columna ? ($direccion === 'asc' ? '↑' : '↓') : '↕' }}</span></button>
+                                    </form>
+                                </th>
+                            @endforeach
+                            <th scope="col" class="col-acciones">Acciones</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse($productosPagina as $producto)
 
-                            <tr>
+                            <tr class="inventario-fila" data-nombre="{{ $producto->nombre }}" data-codigo="{{ $producto->codigo }}"
+                                data-categoria="{{ $producto->categoria ?? 'Sin categoría' }}"
+                                data-proveedor="{{ $producto->proveedor ?? 'Sin proveedor' }}"
+                                data-costo="${{ number_format($producto->costo ?? 0, 0, ',', '.') }}"
+                                data-precio="${{ number_format($producto->precio ?? 0, 0, ',', '.') }}"
+                                data-stock="{{ number_format($producto->stock ?? 0, 0, ',', '.') }}"
+                                data-alerta="{{ $producto->stock == 0 ? 'Sin Stock' : ($producto->stock < 10 ? 'Bajo Stock' : 'Stock OK') }}">
                                 <td>
                                     @if($producto->stock == 0)
                                         <span class="pill pill--danger">Sin Stock</span>
@@ -179,8 +241,17 @@
                                 </td>
 
                                 <td>
-                                    <span class="celda-principal">{{ $producto->nombre }}</span>
+                                    <button type="button" class="celda-principal inventario-producto-detalle" aria-haspopup="dialog" aria-controls="detalleProductoInventario" aria-label="Ver detalle de {{ $producto->nombre }} ({{ $producto->codigo }})">{{ $producto->nombre }}</button>
                                     <span class="celda-sub">{{ $producto->codigo }}</span>
+                                    <span class="inventario-alerta-compacta">
+                                        @if($producto->stock == 0)
+                                            <span class="pill pill--danger">Sin Stock</span>
+                                        @elseif($producto->stock < 10)
+                                            <span class="pill pill--warning">Bajo Stock</span>
+                                        @else
+                                            <span class="pill pill--success">Stock OK</span>
+                                        @endif
+                                    </span>
                                 </td>
 
                                 <td>{{ $producto->categoria ?? 'Sin categoría' }}</td>
@@ -239,8 +310,16 @@
                                 <td colspan="8">
                                     <div class="empty-state">
                                         <div class="empty-icon">📦</div>
-                                        <strong>No hay productos registrados</strong>
-                                        <p>Añade el primer producto al inventario.</p>
+                                        @if ($buscar !== '')
+                                            <strong>No hay productos que coincidan con la búsqueda</strong>
+                                            <p>Prueba otro nombre o código, o limpia la búsqueda.</p>
+                                        @elseif ($stockAlerta)
+                                            <strong>No hay productos con stock inferior a 10</strong>
+                                            <p>No hay alertas de stock con el criterio actual.</p>
+                                        @else
+                                            <strong>No hay productos registrados</strong>
+                                            <p>Añade el primer producto al inventario.</p>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -255,11 +334,33 @@
 
     </div>
 
-    @if($productosPagina->hasPages())
+    <dialog id="detalleProductoInventario" aria-labelledby="tituloDetalleProducto">
+        <div class="inventario-valor-cabecera">
+            <h1 id="tituloDetalleProducto">Detalle del producto</h1>
+            <form method="dialog"><button type="submit" class="inventario-valor-cerrar" aria-label="Cerrar" autofocus>&times;</button></form>
+        </div>
+        <div class="inventario-valor-contenido">
+            <dl class="inventario-valor-resumen inventario-producto-resumen">
+                <div><dt>Producto</dt><dd data-detalle-producto="nombre"></dd></div>
+                <div><dt>Código</dt><dd data-detalle-producto="codigo"></dd></div>
+                <div><dt>Alerta</dt><dd data-detalle-producto="alerta"></dd></div>
+                <div><dt>Categoría</dt><dd data-detalle-producto="categoria"></dd></div>
+                <div><dt>Proveedor</dt><dd data-detalle-producto="proveedor"></dd></div>
+                <div><dt>Costo</dt><dd data-detalle-producto="costo"></dd></div>
+                <div><dt>Precio de venta</dt><dd data-detalle-producto="precio"></dd></div>
+                <div><dt>Stock</dt><dd data-detalle-producto="stock"></dd></div>
+            </dl>
+        </div>
+    </dialog>
+
+    <div id="inventarioPaginacion">
+        @if($productosPagina->hasPages())
         <div class="mt-3">
             {{ $productosPagina->onEachSide(2)->links('components.paginacion-tabla', ['nombre' => 'Páginas de productos del inventario', 'etiqueta' => 'productos']) }}
         </div>
-    @endif
+        @endif
+    </div>
+    <p id="inventarioOrdenEstado" class="visually-hidden" role="status"></p>
 
 </div>
 
@@ -456,15 +557,12 @@
                             <label for="codigo" class="form-label">Código de Barras *</label>
                             <div class="d-flex align-items-start gap-2">
                                 <div class="input-group flex-grow-1">
-                                    <input type="text" class="form-control" name="codigo" id="codigo" placeholder="Haz clic aquí para escanear" required autocomplete="off" aria-describedby="codigoAyuda codigoEstado" value="{{ old('_modal') === 'modalCrearProducto' ? old('codigo') : '' }}">
+                                    <input type="text" class="form-control" name="codigo" id="codigo" placeholder="Haz clic aquí para escanear" required autocomplete="off" aria-describedby="codigoEstado" value="{{ old('_modal') === 'modalCrearProducto' ? old('codigo') : '' }}">
                                     <button class="btn btn-primary fw-bold" type="button" id="btnEscanear">Escanear</button>
                                 </div>
                                 <button class="btn btn-outline-primary fw-bold flex-shrink-0" type="button" id="btnGenerarCodigo"
                                     data-generar-url="{{ route('productos.generarCodigoInterno') }}"
-                                    aria-label="Generar código interno EAN-13 de 13 dígitos" aria-describedby="codigoAyuda codigoEstado">Generar</button>
-                            </div>
-                            <div class="form-text" id="codigoAyuda">
-                                Escanea o escribe un código de origen. <strong>Generar</strong> crea un EAN-13 interno de 13 dígitos: prefijo 20, fecha de hoy y número de secuencia del día. No es un código GS1 registrado ni garantiza compatibilidad con sistemas externos.
+                                    aria-label="Generar código interno EAN-13 de 13 dígitos" aria-describedby="codigoEstado">Generar</button>
                             </div>
                             <div class="form-text" id="codigoEstado" role="status" aria-live="polite"></div>
                         </div>

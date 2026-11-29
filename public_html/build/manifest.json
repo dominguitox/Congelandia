@@ -186,7 +186,7 @@
     "isEntry": true
   },
   "resources/css/inventario.css": {
-    "file": "assets/inventario-D3xY8kIg.css",
+    "file": "assets/inventario-YpRorkZS.css",
     "name": "inventario",
     "names": [
       "inventario.css"
@@ -195,7 +195,7 @@
     "isEntry": true
   },
   "resources/css/pos.css": {
-    "file": "assets/pos-Cn9hbBps.css",
+    "file": "assets/pos-az-tfNEd.css",
     "name": "pos",
     "names": [
       "pos.css"
@@ -240,7 +240,7 @@
     "isEntry": true
   },
   "resources/css/public.css": {
-    "file": "assets/public-C7Vom-5n.css",
+    "file": "assets/public-CxvxqtYe.css",
     "name": "public",
     "names": [
       "public.css"
@@ -354,7 +354,7 @@
     ]
   },
   "resources/js/producto.js": {
-    "file": "assets/producto-ChXdAgHz.js",
+    "file": "assets/producto-04zIKHAg.js",
     "name": "producto",
     "src": "resources/js/producto.js",
     "isEntry": true,
@@ -375,7 +375,7 @@
     "isEntry": true
   },
   "resources/js/venta.js": {
-    "file": "assets/venta-BoosxB-I.js",
+    "file": "assets/venta-CPlDHdEV.js",
     "name": "venta",
     "src": "resources/js/venta.js",
     "isEntry": true,

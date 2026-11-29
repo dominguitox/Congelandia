@@ -1,5 +1,17 @@
 # Historial de publicaciones
 
+# Congelandia 1.13.0 — 2026-11-29
+
+## Cambios
+- **Corrección:** búsqueda de productos por código o nombre en el punto de venta
+- **Nueva función:** sitemap público para facilitar la indexación en buscadores
+- **Corrección:** enlace de Instagram y tema fijo del sitio público
+- **Mejora:** detalle del valor, búsqueda y ordenamiento del inventario
+- **Nueva función:** detalle de ventas del día y alertas en el dashboard
+
+## Para ti
+Ahora es más fácil encontrar productos en el punto de venta y consultar el inventario gracias a la búsqueda, el ordenamiento y el detalle de su valor. El panel general permite revisar las ventas del día y las alertas con mayor claridad. Además, se corrigió el enlace de Instagram, se mantuvo el diseño hielo en el sitio público y se incorporó un sitemap para facilitar su aparición en buscadores.
+
 # Congelandia 1.12.0 — 2026-11-27
 
 ## Cambios

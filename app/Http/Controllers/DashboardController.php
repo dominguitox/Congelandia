@@ -20,7 +20,8 @@ class DashboardController extends Controller
     public function index()
     {
         try {
-            $salidasRecientes = Salida::with(['detalles', 'usuario'])
+            $corte = now()->startOfSecond();
+            $salidasRecientes = Salida::ventas()->with(['detalles', 'usuario'])
                 ->orderByDesc('fecha')
                 ->orderByDesc('idSalida')
                 ->paginate(10, ['*'], 'pagina_ventas')
@@ -29,10 +30,7 @@ class DashboardController extends Controller
 
 
             // 1. Cálculos exclusivos para HOY
-            $hoy = Carbon::now()->toDateString();
-
-            // Filtramos las salidas de hoy desde la base de datos para los contadores
-            $salidasHoy = Salida::with('detalles')->whereDate('fecha', $hoy)->get();
+            $salidasHoy = Salida::ventasHasta($corte)->with('detalles')->get();
 
             $totalVentasHoy = $salidasHoy->sum('totalSalida');
             $ordenesHoy = $salidasHoy->count();
@@ -82,6 +80,7 @@ class DashboardController extends Controller
                 'listaAlertas',
                 'promocionesActivas',
                 'cantidadPromocionesActivas',
+                'corte',
             ));
         } catch (Exception $e) {
             report($e);
@@ -89,5 +88,20 @@ class DashboardController extends Controller
         }
 
 
+    }
+
+    public function ventas(Request $request)
+    {
+        $datos = $request->validate(['corte' => ['required', 'date_format:Y-m-d H:i:s']]);
+        $corte = Carbon::createFromFormat('Y-m-d H:i:s', $datos['corte'], config('app.timezone'));
+        abort_if($corte->greaterThan(now()->endOfSecond()), 404);
+
+        $consulta = Salida::ventasHasta($corte);
+        $total = (clone $consulta)->sum('totalSalida');
+        $ventas = $consulta->with(['detalles', 'usuario'])
+            ->orderByDesc('fecha')->orderByDesc('idSalida')
+            ->paginate(50)->withQueryString();
+
+        return view('dashboard.ventas', compact('ventas', 'total', 'corte'));
     }
 }

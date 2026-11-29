@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
 
 class Salida extends Model
 {
@@ -42,6 +43,18 @@ class Salida extends Model
     public function tipo()
     {
         return $this->belongsTo(TipoSalida::class, 'idTipo', 'idTipo');
+    }
+
+    public function scopeVentas(Builder $query): Builder
+    {
+        return $query->whereHas('tipo', fn (Builder $tipo) => $tipo->withTrashed()->where('nombre', 'Venta'));
+    }
+
+    public function scopeVentasHasta(Builder $query, \Carbon\CarbonInterface $corte): Builder
+    {
+        return $query->ventas()
+            ->where('fecha', '>=', $corte->copy()->startOfDay())
+            ->where('fecha', '<=', $corte);
     }
 
     public function pagos()
