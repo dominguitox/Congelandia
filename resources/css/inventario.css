@@ -3,7 +3,161 @@
    =========================================================
    La pagina usa los componentes globales (page, stats-grid,
    panel, data-table). Aqui van solo los ajustes propios.
-   ========================================================= */
+ ========================================================= */
+
+.inventario-valor-abrir {
+    width: 100%;
+    text-align: left;
+    font: inherit;
+}
+
+.inventario-valor-abrir:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.inventario-busqueda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.inventario-busqueda .form-control {
+    width: auto;
+    max-width: 100%;
+}
+
+.inventario-panel { container: inventario / inline-size; }
+
+.inventario-tabla {
+    table-layout: fixed;
+    min-width: 1300px;
+}
+.inventario-col-alerta { width: 10%; }
+.inventario-col-nombre { width: 20%; }
+.inventario-col-categoria, .inventario-col-proveedor { width: 14%; }
+.inventario-col-costo { width: 9%; }
+.inventario-col-precio { width: 10%; }
+.inventario-col-stock { width: 8%; }
+.inventario-col-acciones { width: 15%; }
+.inventario-tabla td { overflow-wrap: anywhere; }
+.inventario-tabla th form { margin: 0; }
+.inventario-tabla th:nth-child(7),
+.inventario-tabla th:nth-child(8),
+.inventario-tabla td:nth-child(7),
+.inventario-tabla td:nth-child(8) { text-align: center; }
+.inventario-tabla .acciones { justify-content: center; }
+.inventario-fila { cursor: pointer; }
+.inventario-producto-detalle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+.inventario-producto-detalle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+
+.inventario-orden {
+    min-height: 24px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.inventario-orden:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.inventario-orden-compacto, .inventario-alerta-compacta { display: none; }
+
+@container inventario (max-width: 1300px) {
+    .inventario-orden-compacto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .inventario-orden-compacto .form-select { width: auto; max-width: 100%; }
+    .data-table.inventario-tabla { min-width: 0; }
+    .inventario-tabla :is(col, th, td:not([colspan])):nth-child(4),
+    .inventario-tabla :is(col, th, td:not([colspan])):nth-child(5) { display: none; }
+    .inventario-col-alerta { width: 14%; }
+    .inventario-col-nombre { width: 26%; }
+    .inventario-col-categoria { width: 19%; }
+    .inventario-col-precio { width: 14%; }
+    .inventario-col-stock { width: 9%; }
+    .inventario-col-acciones { width: 18%; }
+    .inventario-tabla th, .inventario-tabla td { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
+
+@container inventario (max-width: 850px) {
+    .data-table.inventario-tabla { min-width: 0; }
+    .inventario-tabla :is(col, th, td:not([colspan])):nth-child(1),
+    .inventario-tabla :is(col, th, td:not([colspan])):nth-child(3),
+    .inventario-tabla :is(col, th, td:not([colspan])):nth-child(6) { display: none; }
+    .inventario-col-nombre { width: 47%; }
+    .inventario-col-stock { width: 16%; }
+    .inventario-col-acciones { width: 37%; }
+    .inventario-tabla th, .inventario-tabla td { padding: 0.75rem 0.35rem; }
+    .inventario-tabla th:nth-child(2), .inventario-tabla td:nth-child(2) { padding-left: 1rem; }
+    .inventario-tabla .acciones { flex-wrap: wrap; }
+    .inventario-alerta-compacta { display: block; margin-top: 0.35rem; }
+}
+
+#detalleValorInventario, #detalleProductoInventario {
+    width: min(480px, 92vw);
+    max-height: 90vh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-2xl);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-card);
+    overscroll-behavior: contain;
+}
+
+#detalleValorInventario::backdrop, #detalleProductoInventario::backdrop {
+    background: rgb(0 0 0 / 55%);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.inventario-valor-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--color-border-soft);
+}
+
+.inventario-valor-cabecera h1 { margin: 0; font-size: 1.2rem; color: var(--color-text-heading); }
+.inventario-valor-cabecera form { margin: 0; }
+.inventario-valor-cerrar {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.inventario-valor-cerrar:hover { background: var(--color-surface-alt); }
+.inventario-valor-cerrar:focus-visible { outline: 2px solid var(--color-primary); }
+.inventario-valor-contenido { padding: 1.5rem; }
+.inventario-valor-resumen { margin: 0; }
+.inventario-valor-resumen > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border-soft);
+}
+.inventario-valor-resumen dt { font-weight: 500; }
+.inventario-valor-resumen dd { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.inventario-producto-resumen dd { font-size: var(--fs-base); text-align: right; overflow-wrap: anywhere; }
+.inventario-valor-contenido p { margin: 1rem 0 0; color: var(--color-text-muted); font-size: var(--fs-sm); }
 
 .inventario-ofertas-trigger--active {
     border-color: var(--color-primary-soft);

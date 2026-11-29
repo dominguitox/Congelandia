@@ -151,6 +151,14 @@ class ProductoController extends Controller
     {
         $pagina = filter_var($request->query('page', 1), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         abort_if($pagina === false, 404, 'La página solicitada no existe.');
+        $parametros = validator($request->query(), [
+            'buscar' => ['nullable', 'string', 'max:100'],
+            'orden' => ['nullable', 'in:alerta,nombre,categoria,proveedor,costo,precio,stock'],
+            'direccion' => ['nullable', 'in:asc,desc'],
+        ])->validate();
+        $buscar = trim($parametros['buscar'] ?? '');
+        $orden = $parametros['orden'] ?? 'nombre';
+        $direccion = $parametros['direccion'] ?? 'asc';
         try {
             $productos = Producto::conDetalle()->orderBy('producto.nombre')->orderBy('producto.codigo')->get();
             // Descomentar para debug
@@ -170,7 +178,28 @@ class ProductoController extends Controller
         }
 
         $stockAlerta = $request->query('stock') === 'alerta';
-        $productosFiltrados = $stockAlerta ? $productos->filter(fn ($producto) => $producto->stock < 10)->values() : $productos;
+        $termino = mb_strtolower($buscar);
+        $productosFiltrados = $productos->filter(fn ($producto) => (! $stockAlerta || $producto->stock < 10)
+            && ($termino === ''
+            || str_contains(mb_strtolower($producto->nombre), $termino)
+            || str_contains(mb_strtolower($producto->codigo), $termino)))
+            ->sort(function ($a, $b) use ($orden, $direccion) {
+                $valor = fn ($producto) => match ($orden) {
+                    'alerta' => $producto->stock == 0 ? 0 : ($producto->stock < 10 ? 1 : 2),
+                    'categoria' => mb_strtolower($producto->categoria ?? 'Sin categoría'),
+                    'proveedor' => mb_strtolower($producto->proveedor ?? 'Sin proveedor'),
+                    'costo' => (float) ($producto->costo ?? 0),
+                    'precio' => (float) ($producto->precio ?? 0),
+                    'stock' => (int) ($producto->stock ?? 0),
+                    default => mb_strtolower($producto->nombre),
+                };
+                $valorA = $valor($a);
+                $valorB = $valor($b);
+                $comparacion = is_string($valorA) ? strcmp($valorA, $valorB) : ($valorA <=> $valorB);
+
+                return ($direccion === 'desc' ? -$comparacion : $comparacion) ?: strcmp($a->codigo, $b->codigo);
+            })->values();
+
         abort_if($pagina > max(1, (int) ceil($productosFiltrados->count() / 50)), 404, 'La página solicitada no existe.');
         // Los formularios y totales usan el catálogo completo; solo se pagina la tabla.
         $productosPagina = (new LengthAwarePaginator(
@@ -181,7 +210,9 @@ class ProductoController extends Controller
             ['path' => $request->url()],
         ))->withQueryString();
 
-        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas', 'stockAlerta'));
+        $valorInventario = \App\Services\ValorInventario::calcular($productos);
+
+        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas', 'valorInventario', 'buscar', 'orden', 'direccion', 'stockAlerta'));
     }
 
     public function registrarIngreso(Request $request)
