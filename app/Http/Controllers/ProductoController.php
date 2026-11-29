@@ -177,10 +177,12 @@ class ProductoController extends Controller
             return redirect()->back()->with('error', 'Error: '.$e->getMessage());
         }
 
+        $stockAlerta = $request->query('stock') === 'alerta';
         $termino = mb_strtolower($buscar);
-        $productosFiltrados = $productos->filter(fn ($producto) => $termino === ''
+        $productosFiltrados = $productos->filter(fn ($producto) => (! $stockAlerta || $producto->stock < 10)
+            && ($termino === ''
             || str_contains(mb_strtolower($producto->nombre), $termino)
-            || str_contains(mb_strtolower($producto->codigo), $termino))
+            || str_contains(mb_strtolower($producto->codigo), $termino)))
             ->sort(function ($a, $b) use ($orden, $direccion) {
                 $valor = fn ($producto) => match ($orden) {
                     'alerta' => $producto->stock == 0 ? 0 : ($producto->stock < 10 ? 1 : 2),
@@ -210,7 +212,7 @@ class ProductoController extends Controller
 
         $valorInventario = \App\Services\ValorInventario::calcular($productos);
 
-        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas', 'valorInventario', 'buscar', 'orden', 'direccion'));
+        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas', 'valorInventario', 'buscar', 'orden', 'direccion', 'stockAlerta'));
     }
 
     public function registrarIngreso(Request $request)

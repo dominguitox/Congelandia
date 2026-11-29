@@ -93,6 +93,24 @@ test('pagina luego de filtrar y conserva parametros en enlaces', function () {
         ->assertViewHas('productos', fn ($productos) => $productos->count() === 60);
 });
 
+test('combina alertas de stock con búsqueda y orden sin perder el filtro en los controles', function () {
+    foreach ([
+        ['codigo' => 'BAJO', 'nombre' => 'Helado bajo', 'stockInicial' => 2],
+        ['codigo' => 'NORMAL', 'nombre' => 'Helado normal', 'stockInicial' => 15],
+        ['codigo' => 'OTRO', 'nombre' => 'Pan bajo', 'stockInicial' => 1],
+    ] as $datos) {
+        $this->post(route('productos.crearProducto'), $datos + ['precioVenta' => 100, 'precioCompra' => 50])
+            ->assertSessionHasNoErrors();
+    }
+
+    $this->get(route('inventario.index', ['stock' => 'alerta', 'buscar' => 'Helado', 'orden' => 'stock', 'direccion' => 'desc']))
+        ->assertOk()
+        ->assertViewHas('productosPagina', fn ($pagina) => $pagina->pluck('codigo')->all() === ['BAJO'])
+        ->assertViewHas('productos', fn ($productos) => $productos->count() === 3)
+        ->assertSee('name="stock" value="alerta"', false)
+        ->assertSee('stock=alerta', false);
+});
+
 test('ordena stock en el catalogo completo antes de paginar', function () {
     for ($i = 1; $i <= 51; $i++) {
         Producto::create(['codigo' => sprintf('C%02d', $i), 'nombre' => sprintf('Helado %02d', $i)]);

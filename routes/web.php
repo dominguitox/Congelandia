@@ -113,6 +113,9 @@ Route::middleware('auth')->group(function () {
         [DashboardController::class, 'index']
     )->name('dashboard.index');
 
+    Route::get('/dashboard/ventas', [DashboardController::class, 'ventas'])
+        ->name('dashboard.ventas');
+
 
     // =====================================================
     // REPORTES

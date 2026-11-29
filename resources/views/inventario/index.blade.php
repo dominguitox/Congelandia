@@ -156,20 +156,26 @@
         <div class="panel-head">
             <div>
                 <h3>Productos registrados</h3>
-                <p>Lista completa del catálogo y su disponibilidad</p>
+                @if($stockAlerta)
+                    <p>Stock inferior a 10: {{ $productosPagina->total() }} productos. <a href="{{ route('inventario.index', ['buscar' => $buscar, 'orden' => $orden, 'direccion' => $direccion]) }}">Quitar filtro</a></p>
+                @else
+                    <p>Lista completa del catálogo y su disponibilidad</p>
+                @endif
             </div>
             <form method="GET" action="{{ route('inventario.index') }}" class="inventario-busqueda" role="search">
                 <label for="buscarInventario">Buscar por nombre o código</label>
                 <input class="form-control" type="search" id="buscarInventario" name="buscar" value="{{ $buscar }}" maxlength="100">
                 <input type="hidden" name="orden" value="{{ $orden }}">
                 <input type="hidden" name="direccion" value="{{ $direccion }}">
+                @if($stockAlerta)<input type="hidden" name="stock" value="alerta">@endif
                 <button type="submit" class="btn-outline">Buscar</button>
                 @if ($buscar !== '')
-                    <a href="{{ route('inventario.index', ['orden' => $orden, 'direccion' => $direccion]) }}">Limpiar búsqueda</a>
+                    <a href="{{ route('inventario.index', array_filter(['orden' => $orden, 'direccion' => $direccion, 'stock' => $stockAlerta ? 'alerta' : null])) }}">Limpiar búsqueda</a>
                 @endif
             </form>
             <form method="GET" action="{{ route('inventario.index') }}" class="inventario-orden-compacto">
                 <input type="hidden" name="buscar" value="{{ $buscar }}">
+                @if($stockAlerta)<input type="hidden" name="stock" value="alerta">@endif
                 <label for="inventarioOrdenCompacto">Ordenar por</label>
                 <select id="inventarioOrdenCompacto" name="orden" class="form-select">
                     @foreach (['alerta' => 'Alerta', 'nombre' => 'Producto', 'categoria' => 'Categoría', 'proveedor' => 'Proveedor', 'costo' => 'Costo', 'precio' => 'Precio de venta', 'stock' => 'Stock'] as $columna => $etiqueta)
@@ -203,6 +209,7 @@
                                 <th scope="col" @if($orden === $columna) aria-sort="{{ $direccion === 'asc' ? 'ascending' : 'descending' }}" @endif>
                                     <form method="GET" action="{{ route('inventario.index') }}" class="inventario-orden-form">
                                         <input type="hidden" name="buscar" value="{{ $buscar }}">
+                                        @if($stockAlerta)<input type="hidden" name="stock" value="alerta">@endif
                                         <input type="hidden" name="orden" value="{{ $columna }}">
                                         <input type="hidden" name="direccion" value="{{ $orden === $columna && $direccion === 'asc' ? 'desc' : 'asc' }}">
                                         <button type="submit" class="inventario-orden">{{ $etiqueta }} <span aria-hidden="true">{{ $orden === $columna ? ($direccion === 'asc' ? '↑' : '↓') : '↕' }}</span></button>
@@ -306,6 +313,9 @@
                                         @if ($buscar !== '')
                                             <strong>No hay productos que coincidan con la búsqueda</strong>
                                             <p>Prueba otro nombre o código, o limpia la búsqueda.</p>
+                                        @elseif ($stockAlerta)
+                                            <strong>No hay productos con stock inferior a 10</strong>
+                                            <p>No hay alertas de stock con el criterio actual.</p>
                                         @else
                                             <strong>No hay productos registrados</strong>
                                             <p>Añade el primer producto al inventario.</p>
@@ -547,15 +557,12 @@
                             <label for="codigo" class="form-label">Código de Barras *</label>
                             <div class="d-flex align-items-start gap-2">
                                 <div class="input-group flex-grow-1">
-                                    <input type="text" class="form-control" name="codigo" id="codigo" placeholder="Haz clic aquí para escanear" required autocomplete="off" aria-describedby="codigoAyuda codigoEstado" value="{{ old('_modal') === 'modalCrearProducto' ? old('codigo') : '' }}">
+                                    <input type="text" class="form-control" name="codigo" id="codigo" placeholder="Haz clic aquí para escanear" required autocomplete="off" aria-describedby="codigoEstado" value="{{ old('_modal') === 'modalCrearProducto' ? old('codigo') : '' }}">
                                     <button class="btn btn-primary fw-bold" type="button" id="btnEscanear">Escanear</button>
                                 </div>
                                 <button class="btn btn-outline-primary fw-bold flex-shrink-0" type="button" id="btnGenerarCodigo"
                                     data-generar-url="{{ route('productos.generarCodigoInterno') }}"
-                                    aria-label="Generar código interno EAN-13 de 13 dígitos" aria-describedby="codigoAyuda codigoEstado">Generar</button>
-                            </div>
-                            <div class="form-text" id="codigoAyuda">
-                                Escanea o escribe un código de origen. <strong>Generar</strong> crea un EAN-13 interno de 13 dígitos: prefijo 20, fecha de hoy y número de secuencia del día. No es un código GS1 registrado ni garantiza compatibilidad con sistemas externos.
+                                    aria-label="Generar código interno EAN-13 de 13 dígitos" aria-describedby="codigoEstado">Generar</button>
                             </div>
                             <div class="form-text" id="codigoEstado" role="status" aria-live="polite"></div>
                         </div>
