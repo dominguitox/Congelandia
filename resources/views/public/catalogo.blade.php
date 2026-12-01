@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Catálogo')
-@section('descripcion', 'Revisa el catálogo completo de Congelandia: empanadas, carnes, verduras, pescados y más congelados. Consulta precios y coordina tu pedido por WhatsApp.')
+@section('title', 'Catálogo de congelados y precios | Congelandia Talca')
+@section('descripcion', 'Busca congelados por nombre o categoría, revisa los precios del catálogo de Congelandia en Talca y consulta disponibilidad por WhatsApp.')
 
 @section('content')
     @php
@@ -26,32 +26,9 @@
         ];
     @endphp
 
-    <section class="pub-page-head">
-        <div class="pub-container pub-page-head__inner">
-            <div>
-                <ul class="pub-breadcrumb">
-                    <li><a href="{{ route('public.index') }}">Inicio</a></li>
-                    <li>Catálogo</li>
-                </ul>
-
-                <span class="pub-eyebrow">Catálogo</span>
-                <h1>Todo lo que tenemos congelado</h1>
-                <p>
-                    Busca por nombre, filtra por categoría y consulta el precio de cada producto.
-                    Si algo no aparece, escríbenos y revisamos disponibilidad.
-                </p>
-            </div>
-
-            <div class="pub-page-head__stats">
-                <div>
-                    <strong>{{ $totalProductos }}</strong>
-                    <span>productos</span>
-                </div>
-                <div>
-                    <strong>{{ $totalCategorias }}</strong>
-                    <span>categorías</span>
-                </div>
-            </div>
+    <section class="pub-page-intro pub-page-intro--compact">
+        <div class="pub-container">
+            <h1>Catálogo</h1>
         </div>
     </section>
 

@@ -46,6 +46,7 @@ export default defineConfig({
                 'resources/css/auth.css',
 
                 'resources/css/public.css',
+                'resources/js/consulta-publica.js',
                 'resources/css/public-temas/fresco.css',
                 'resources/css/public-temas/feria.css',
                 'resources/css/public-temas/hielo.css',
