@@ -34,7 +34,8 @@ if (typeof panel?.showModal === 'function') {
     function actualizarResumen() {
         const items = [...productos.values()];
         const total = items.reduce((suma, item) => suma + item.cantidad, 0);
-        contador.textContent = total ? ` (${total})` : '';
+        contador.textContent = total ? String(total) : '';
+        abrir.setAttribute('aria-label', total ? `Mi consulta, ${total} unidades` : 'Mi consulta');
         vacia.hidden = total > 0;
         acciones.hidden = total === 0;
         unidades.textContent = total === 1 ? '1 unidad' : `${total} unidades`;

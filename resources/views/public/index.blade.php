@@ -48,7 +48,7 @@
                 <div class="pub-section-head">
                     <h2>Categorías</h2>
                 </div>
-                <ul class="pub-cats pub-home-categories">
+                <ul class="pub-cats pub-home-categories" data-categorias-portada>
                     @foreach($categorias as $categoria)
                         <li>
                             <a class="pub-cat" href="{{ route('public.catalogo', ['categoria' => $categoria->idCategoria]) }}">

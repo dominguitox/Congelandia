@@ -489,6 +489,14 @@ a:hover {
     white-space: nowrap;
 }
 
+.pub-nav__catalogo {
+    display: none;
+}
+
+.pub-home-categories li[hidden] {
+    display: none;
+}
+
 .pub-nav__shortcuts .pub-nav__shortcut--consulta svg {
     width: 20px;
     height: 20px;
@@ -503,7 +511,7 @@ a:hover {
         gap: 4px;
     }
 
-    .pub-nav__shortcut--consulta {
+    .pub-nav__shortcut--consulta:not(.pub-nav__shortcut--consulta-extendida) {
         gap: 4px;
         padding-inline: 6px;
         font-size: .8rem;
@@ -2263,6 +2271,37 @@ body.has-stylebar {
         margin-inline-start: auto;
     }
 
+    .pub-nav__shortcut--consulta:not(.pub-nav__shortcut--consulta-extendida) {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        position: relative;
+    }
+
+    .pub-nav__shortcut--consulta:not(.pub-nav__shortcut--consulta-extendida) .pub-nav__consulta-texto {
+        display: none;
+    }
+
+    .pub-nav__shortcut--consulta:not(.pub-nav__shortcut--consulta-extendida) [data-consulta-total]:not(:empty) {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        min-width: 19px;
+        padding: 1px 3px;
+        border-radius: 10px;
+        background: var(--pub-primary-deep);
+        color: #fff;
+        font-size: .65rem;
+        line-height: 1.4;
+    }
+
+    .pub-nav__catalogo {
+        display: inline-flex;
+        min-height: 44px;
+        padding-inline: 12px;
+        font-size: .85rem;
+    }
+
     .pub-nav__collapse {
         flex-basis: 100%;
         order: 4;
@@ -2270,6 +2309,11 @@ body.has-stylebar {
 
     .pub-nav__collapse.show {
         display: block;
+    }
+
+    .pub-nav__collapse.collapsing {
+        display: block;
+        transition: none;
     }
 
     .pub-nav__links {

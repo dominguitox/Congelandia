@@ -53,6 +53,7 @@
         'resources/css/public.css',
         'resources/css/public-temas/hielo.css',
         'resources/js/app.js',
+        'resources/js/public-nav.js',
     ])
 
     @stack('css')
@@ -167,12 +168,15 @@
                     @include('public.partials.location-icon')
                 </a>
                 @if($whatsappUrl)
-                    <button class="pub-btn pub-btn--ghost pub-nav__shortcut--consulta" type="button" data-consulta-abrir
+                    <button class="pub-btn pub-btn--ghost pub-nav__shortcut--consulta {{ request()->routeIs('public.catalogo') ? 'pub-nav__shortcut--consulta-extendida' : '' }}" type="button" data-consulta-abrir
                         aria-haspopup="dialog" aria-controls="pub-consulta" hidden>
                         @include('public.partials.carrito-icon')
-                        Mi consulta<span data-consulta-total></span>
+                        <span class="pub-nav__consulta-texto">Mi consulta</span><span data-consulta-total></span>
                     </button>
                 @endif
+                @unless(request()->routeIs('public.catalogo'))
+                    <a class="pub-btn pub-btn--primary pub-nav__catalogo" href="{{ route('public.catalogo') }}">Ver catálogo</a>
+                @endunless
             </div>
         </div>
     </nav>
