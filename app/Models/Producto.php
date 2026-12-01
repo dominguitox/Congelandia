@@ -93,8 +93,19 @@ class Producto extends Model
     public function precioActual()
     {
         return $this->hasOne(ListaPrecio::class, 'codigoProducto', 'codigo')
+            ->where('fechaInicio', '<=', now())
             ->whereNull('fechaFin')
-            ->latest('fechaInicio');
+            ->latest('fechaInicio')
+            ->orderByDesc('idPrecio');
+    }
+
+    public function precioPublico(): ?int
+    {
+        $precio = (float) $this->precioActual?->precioVenta;
+
+        return $precio > 0
+            ? (int) round($precio * (1 - (float) $this->descuento_vigente / 100))
+            : null;
     }
 
     /**
