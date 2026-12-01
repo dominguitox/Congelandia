@@ -1,5 +1,13 @@
 # Historial de publicaciones
 
+# Congelandia 1.13.1 — 2026-12-01
+
+## Cambios
+- **Mejora:** Se simplificó el sitio público para navegación mas rápida, directa
+
+## Para ti
+El sitio público es mas cómodo y simple, permite redactar pedidos desde el sitio
+
 # Congelandia 1.13.0 — 2026-11-29
 
 ## Cambios

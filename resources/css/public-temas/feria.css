@@ -21,7 +21,7 @@
     --pub-primary-deep: #9e161c;
     --pub-primary-soft: #ffe1da;
     --pub-accent: #ffb703;
-    --pub-accent-deep: #e09d00;
+    --pub-accent-deep: #895c00;
     --pub-accent-ink: #231a00;
     --pub-coral: #c81d25;
     --pub-coral-soft: #ffe1da;
@@ -164,11 +164,6 @@ body.pub-body {
 
 .pub-btn--accent {
     background: var(--pub-accent);
-    color: var(--pub-ink);
-}
-
-.pub-btn--accent:hover {
-    background: var(--pub-accent-deep);
     color: var(--pub-ink);
 }
 

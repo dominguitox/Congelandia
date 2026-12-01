@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 
 <head>
     <meta charset="UTF-8">
@@ -8,22 +8,42 @@
     @php
         $contacto = config('public.contacto');
         $instagramUrl = \App\Support\InstagramUrl::from($contacto['instagram']);
+        $mapaUrlHeader = \App\Support\GoogleMapsUrl::validate($contacto['maps_url'] ?? null);
         $whatsappNumero = preg_replace('/\D+/', '', (string) $contacto['whatsapp']);
         $whatsappUrl = $whatsappNumero
             ? 'https://wa.me/' . $whatsappNumero . '?text=' . urlencode('Hola Congelandia, quiero hacer una consulta.')
             : null;
+        $tituloSeo = trim($__env->yieldContent('title', 'Congelandia'));
+        $descripcionSeo = trim($__env->yieldContent('descripcion'));
+        $rutaActual = request()->route()?->getName();
+        $esPaginaPublica = in_array($rutaActual, ['public.index', 'public.catalogo', 'public.contacto'], true);
+        $urlCanonica = $esPaginaPublica ? route($rutaActual) : null;
+        $imagenSocial = asset('images/brand/logo-marca.webp');
     @endphp
 
-    <title>Congelandia - @yield('title', 'El mundo de los congelados')</title>
-    <meta name="description" content="@yield('descripcion', 'Congelados de calidad para tu mesa: empanadas, carnes, verduras y más. Revisa el catálogo y coordina tu pedido.')">
+    <title>{{ $tituloSeo }}</title>
     <meta name="theme-color" content="#082b45">
+    @if(!$esPaginaPublica || app()->environment('local', 'staging') || ($rutaActual === 'public.catalogo' && filled(request()->query('q'))))
+        <meta name="robots" content="noindex, follow">
+    @endif
 
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Congelandia">
-    <meta property="og:title" content="Congelandia - @yield('title', 'El mundo de los congelados')">
-    <meta property="og:description" content="@yield('descripcion', 'Congelados de calidad para tu mesa. Revisa el catálogo y coordina tu pedido.')">
-    <meta property="og:image" content="{{ asset('images/brand/logo-marca.webp') }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    @if($esPaginaPublica)
+        <link rel="canonical" href="{{ $urlCanonica }}">
+        <meta name="description" content="{{ $descripcionSeo }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Congelandia">
+        <meta property="og:locale" content="es_CL">
+        <meta property="og:title" content="{{ $tituloSeo }}">
+        <meta property="og:description" content="{{ $descripcionSeo }}">
+        <meta property="og:image" content="{{ $imagenSocial }}">
+        <meta property="og:image:alt" content="Logo de Congelandia">
+        <meta property="og:url" content="{{ $urlCanonica }}">
+        <meta name="twitter:card" content="summary">
+    @endif
+
+    @if(request()->routeIs('public.index') && $mapaUrlHeader && filled($contacto['direccion']))
+        @include('public.partials.tienda-json-ld', ['mapaUrl' => $mapaUrlHeader, 'logo' => $imagenSocial])
+    @endif
 
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
@@ -70,12 +90,6 @@
 
     <div class="pub-topbar">
         <div class="pub-container">
-            <span class="pub-topbar__group">
-                <span class="pub-topbar__hide-sm">Cadena de frío garantizada</span>
-                <span class="pub-topbar__dot pub-topbar__hide-sm" aria-hidden="true">•</span>
-                <span>Despacho coordinado</span>
-            </span>
-
             <span class="pub-topbar__group">
                 <span>{{ $contacto['horario'] }}</span>
                 <a href="tel:{{ preg_replace('/\s+/', '', $contacto['telefono']) }}">
@@ -132,18 +146,33 @@
                             </svg>
                         </button>
                     </form>
-
-                    @if($whatsappUrl)
-                        <a class="pub-btn pub-btn--accent pub-btn--sm" href="{{ $whatsappUrl }}" target="_blank"
-                            rel="noopener">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M12.04 2C6.5 2 2 6.5 2 12.04c0 1.77.46 3.5 1.34 5.02L2 22l5.08-1.33a10 10 0 0 0 4.96 1.3h.01C17.6 21.97 22 17.5 22 12.04 22 6.5 17.58 2 12.04 2Zm5.9 14.18c-.25.7-1.45 1.34-2 1.38-.55.05-1.07.24-3.6-.75-3.05-1.2-5-4.32-5.15-4.52-.15-.2-1.23-1.64-1.23-3.13 0-1.48.78-2.21 1.06-2.51.28-.3.61-.38.81-.38.2 0 .4 0 .58.01.18.01.43-.07.67.51.25.6.85 2.08.93 2.23.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.17.3.76 1.26 1.63 2.04 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.23.57.35.08.13.08.73-.17 1.43Z" />
-                            </svg>
-                            <span class="d-none d-xl-inline">Pedir por WhatsApp</span>
-                            <span class="d-xl-none">WhatsApp</span>
-                        </a>
-                    @endif
                 </div>
+            </div>
+
+            <div class="pub-nav__shortcuts">
+                @if($whatsappUrl)
+                    <a class="pub-btn pub-btn--icon pub-nav__shortcut--whatsapp" href="{{ $whatsappUrl }}" target="_blank"
+                        rel="noopener" aria-label="Pedir por WhatsApp" title="Pedir por WhatsApp">
+                        @include('public.partials.whatsapp-icon')
+                    </a>
+                @endif
+                @if($instagramUrl)
+                    <a class="pub-btn pub-btn--icon pub-nav__shortcut--instagram" href="{{ $instagramUrl }}" target="_blank"
+                        rel="noopener" aria-label="Visitar Instagram" title="Visitar Instagram">
+                        @include('public.partials.instagram-icon')
+                    </a>
+                @endif
+                <a class="pub-btn pub-btn--icon pub-nav__shortcut--maps" href="{{ $mapaUrlHeader ?? route('public.contacto').'#ubicacion' }}"
+                    @if($mapaUrlHeader) target="_blank" rel="noopener" @endif aria-label="Ver ubicación" title="Ver ubicación">
+                    @include('public.partials.location-icon')
+                </a>
+                @if($whatsappUrl)
+                    <button class="pub-btn pub-btn--ghost pub-nav__shortcut--consulta" type="button" data-consulta-abrir
+                        aria-haspopup="dialog" aria-controls="pub-consulta" hidden>
+                        @include('public.partials.carrito-icon')
+                        Mi consulta<span data-consulta-total></span>
+                    </button>
+                @endif
             </div>
         </div>
     </nav>
@@ -214,6 +243,10 @@
         </div>
     </footer>
 
+    @if($whatsappUrl)
+        @include('public.partials.consulta')
+        @vite('resources/js/consulta-publica.js')
+    @endif
     @stack('scripts')
 </body>
 

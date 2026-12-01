@@ -1,32 +1,16 @@
 {
-  "numero": "1.13.0",
-  "comentarios": "# Congelandia 1.13.0 — 2026-11-29\n\n## Cambios\n- **Corrección:** búsqueda de productos por código o nombre en el punto de venta\n- **Nueva función:** sitemap público para facilitar la indexación en buscadores\n- **Corrección:** enlace de Instagram y tema fijo del sitio público\n- **Mejora:** detalle del valor, búsqueda y ordenamiento del inventario\n- **Nueva función:** detalle de ventas del día y alertas en el dashboard\n\n## Para ti\nAhora es más fácil encontrar productos en el punto de venta y consultar el inventario gracias a la búsqueda, el ordenamiento y el detalle de su valor. El panel general permite revisar las ventas del día y las alertas con mayor claridad. Además, se corrigió el enlace de Instagram, se mantuvo el diseño hielo en el sitio público y se incorporó un sitemap para facilitar su aparición en buscadores.",
+  "numero": "1.13.1",
+  "comentarios": "# Congelandia 1.13.1 — 2026-12-01\n\n## Cambios\n- **Mejora:** Se simplificó el sitio público para navegación mas rápida, directa\n\n## Para ti\nEl sitio público es mas cómodo y simple, permite redactar pedidos desde el sitio",
   "novedades": {
     "cambios": [
       {
-        "tipo": "Corrección",
-        "descripcion": "búsqueda de productos por código o nombre en el punto de venta"
-      },
-      {
-        "tipo": "Nueva función",
-        "descripcion": "sitemap público para facilitar la indexación en buscadores"
-      },
-      {
-        "tipo": "Corrección",
-        "descripcion": "enlace de Instagram y tema fijo del sitio público"
-      },
-      {
         "tipo": "Mejora",
-        "descripcion": "detalle del valor, búsqueda y ordenamiento del inventario"
-      },
-      {
-        "tipo": "Nueva función",
-        "descripcion": "detalle de ventas del día y alertas en el dashboard"
+        "descripcion": "Se simplificó el sitio público para navegación mas rápida, directa"
       }
     ],
-    "resumen_cliente": "Ahora es más fácil encontrar productos en el punto de venta y consultar el inventario gracias a la búsqueda, el ordenamiento y el detalle de su valor. El panel general permite revisar las ventas del día y las alertas con mayor claridad. Además, se corrigió el enlace de Instagram, se mantuvo el diseño hielo en el sitio público y se incorporó un sitemap para facilitar su aparición en buscadores."
+    "resumen_cliente": "El sitio público es mas cómodo y simple, permite redactar pedidos desde el sitio"
   },
-  "fecha_creacion": "2026-11-29T20:15:04.232Z",
-  "commit": "eaaf1b00a99800687511715cbe43678e965d8dac",
+  "fecha_creacion": "2026-12-01T14:28:45.769Z",
+  "commit": "4e46885a40ed4920372077c9859ced18fd702789",
   "public_directory": "public_html"
 }

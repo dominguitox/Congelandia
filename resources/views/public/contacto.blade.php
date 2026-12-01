@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Contacto')
-@section('descripcion', 'Contáctanos para consultar productos, precios y coordinar tu pedido. WhatsApp, teléfono, correo y dirección de Congelandia.')
+@section('title', 'Ubicación, horarios y contacto | Congelandia Talca')
+@section('descripcion', 'Encuentra Congelandia en 27 Sur 249, sector Av. Colín, Talca. Revisa los horarios de atención, cómo llegar y el WhatsApp de la tienda.')
 
 @section('content')
     @php
@@ -16,32 +16,9 @@
         $telefonoUrl = 'tel:' . preg_replace('/\s+/', '', $contacto['telefono']);
     @endphp
 
-    <section class="pub-page-head">
-        <div class="pub-container pub-page-head__inner">
-            <div>
-                <ul class="pub-breadcrumb">
-                    <li><a href="{{ route('public.index') }}">Inicio</a></li>
-                    <li>Contacto</li>
-                </ul>
-
-                <span class="pub-eyebrow">Contacto</span>
-                <h1>Hablemos de tu pedido</h1>
-                <p>
-                    Escríbenos, llámanos o visítanos. Te ayudamos a elegir productos,
-                    confirmar stock y coordinar la entrega.
-                </p>
-            </div>
-
-            <div class="pub-page-head__stats">
-                <div>
-                    <strong>{{ $totalProductos }}</strong>
-                    <span>productos</span>
-                </div>
-                <div>
-                    <strong>100%</strong>
-                    <span>cadena de frío</span>
-                </div>
-            </div>
+    <section class="pub-page-intro pub-page-intro--compact">
+        <div class="pub-container">
+            <h1>Contacto</h1>
         </div>
     </section>
 
@@ -113,7 +90,7 @@
                                 </svg>
                             </span>
                             <div>
-                                <span class="pub-contact-item__label">Ubicación</span>
+                                <span class="pub-contact-item__label" id="ubicacion">Ubicación</span>
                                 <a class="pub-contact-item__value" href="{{ $mapaUrl }}" target="_blank"
                                     rel="noopener">
                                     {{ $contacto['direccion'] }}
@@ -187,9 +164,7 @@
         <div class="pub-container">
             <div class="pub-section-head">
                 <div>
-                    <span class="pub-eyebrow">Cómo comprar</span>
-                    <h2>Tres pasos, sin vueltas</h2>
-                    <p>Sin carritos ni registros: tú eliges, nosotros coordinamos.</p>
+                    <h2>Cómo comprar</h2>
                 </div>
             </div>
 
@@ -208,80 +183,6 @@
                     <span class="pub-step__num">03</span>
                     <h3>Coordina la entrega</h3>
                     <p>Acordamos retiro en tienda o despacho según tu ubicación.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="pub-section">
-        <div class="pub-container">
-            <div class="pub-section-head">
-                <div>
-                    <span class="pub-eyebrow pub-eyebrow--accent">Dudas frecuentes</span>
-                    <h2>Preguntas antes de pedir</h2>
-                    <p>Lo que más nos consultan por WhatsApp.</p>
-                </div>
-            </div>
-
-            <div class="accordion pub-faq" id="pubFaq">
-                <div class="accordion-item">
-                    <h3 class="accordion-header">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faqUno" aria-expanded="true" aria-controls="faqUno">
-                            ¿Cómo hago un pedido?
-                        </button>
-                    </h3>
-                    <div id="faqUno" class="accordion-collapse collapse show" data-bs-parent="#pubFaq">
-                        <div class="accordion-body">
-                            Elige los productos en el catálogo y escríbenos por WhatsApp con tu lista.
-                            Te confirmamos disponibilidad, precio total y forma de entrega.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h3 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faqDos" aria-expanded="false" aria-controls="faqDos">
-                            ¿Los precios del catálogo son finales?
-                        </button>
-                    </h3>
-                    <div id="faqDos" class="accordion-collapse collapse" data-bs-parent="#pubFaq">
-                        <div class="accordion-body">
-                            Los precios publicados son referenciales y pueden cambiar según stock y proveedor.
-                            Al confirmar tu pedido te enviamos el total actualizado.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h3 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faqTres" aria-expanded="false" aria-controls="faqTres">
-                            ¿Hacen despacho a domicilio?
-                        </button>
-                    </h3>
-                    <div id="faqTres" class="accordion-collapse collapse" data-bs-parent="#pubFaq">
-                        <div class="accordion-body">
-                            Coordinamos retiro en tienda y despacho según tu comuna. Escríbenos con tu dirección
-                            y te confirmamos disponibilidad y costo de entrega.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h3 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faqCuatro" aria-expanded="false" aria-controls="faqCuatro">
-                            ¿Los productos llegan congelados?
-                        </button>
-                    </h3>
-                    <div id="faqCuatro" class="accordion-collapse collapse" data-bs-parent="#pubFaq">
-                        <div class="accordion-body">
-                            Sí. Mantenemos cadena de frío hasta la entrega. Al recibir, guarda los productos
-                            en el congelador lo antes posible.
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
