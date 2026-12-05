@@ -32,6 +32,7 @@
 
     </div>
 
+    <p>Ventas registradas hasta las {{ $corte->format('H:i:s') }} ({{ config('app.timezone') }}). Actualiza el panel para incluir movimientos posteriores.</p>
 
     {{-- =====================================================
          TARJETAS DE RESUMEN
@@ -39,11 +40,11 @@
 
     <div class="stats-grid">
 
-        <div class="stat-tile">
+        <a href="{{ route('dashboard.ventas', ['corte' => $corte->format('Y-m-d H:i:s')]) }}" class="stat-tile stat-tile--link">
 
             <div class="stat-tile-info">
-                <span>Ingresos de hoy</span>
-                <strong>${{ $totalVentasHoy }}</strong>
+                <span>Importe vendido hoy</span>
+                <strong>${{ number_format($totalVentasHoy, 0, ',', '.') }}</strong>
             </div>
 
             <div class="card-icon stat-icon-ingreso">
@@ -53,13 +54,13 @@
                 </svg>
             </div>
 
-        </div>
+        </a>
 
 
-        <div class="stat-tile">
+        <a href="{{ route('dashboard.ventas', ['corte' => $corte->format('Y-m-d H:i:s')]) }}" class="stat-tile stat-tile--link">
 
             <div class="stat-tile-info">
-                <span>Órdenes de hoy</span>
+                <span>Ventas de hoy</span>
                 <strong>{{ $ordenesHoy }}</strong>
             </div>
 
@@ -71,10 +72,10 @@
                 </svg>
             </div>
 
-        </div>
+        </a>
 
 
-        <div class="stat-tile">
+        <a href="{{ route('inventario.index', ['stock' => 'alerta']) }}" class="stat-tile stat-tile--link">
 
             <div class="stat-tile-info">
                 <span>Productos en alerta</span>
@@ -89,7 +90,7 @@
                 </svg>
             </div>
 
-        </div>
+        </a>
 
 
         <a href="{{ route('inventario.index') }}#ofertas" class="stat-tile stat-tile--link">
@@ -118,27 +119,23 @@
     <div class="dashboard-grid">
 
         {{-- Ventas recientes --}}
-        <div class="panel">
+        <div class="panel" id="ventas-recientes">
 
             <div class="panel-head">
                 <div>
                     <h3>Ventas Recientes</h3>
-                    <p>Últimas órdenes registradas</p>
+                    <p>Últimas ventas registradas</p>
                 </div>
             </div>
 
             <div class="panel-body panel-body--flush">
 
                 <div class="dashboard-ventas-list">
-                     {{-- salidas => ordena salidas desde la mas antigua 
-                          salidasRecientes => ordena salidas desde la mas nueva (usar esta!!) 
-                          salidasHoy => salidas solo hoy (desde la mas vieja)
-                     --}}
                     @forelse($salidasRecientes as $salida)
                     <div class="venta-item">
 
                             <div>
-                                <div class="venta-item-titulo">Orden #{{ $salida->idSalida }}</div>
+                                <div class="venta-item-titulo">Orden {{ $salida->folio ?? '#'.$salida->idSalida }}</div>
                                 <div class="venta-item-meta">
                                     {{ \Carbon\Carbon::parse($salida->fecha)->format('d M Y, H:i') }}
                                     •
@@ -159,6 +156,20 @@
                     @endforelse
 
                 </div>
+
+                @if($salidasRecientes->hasPages())
+                    <nav class="dashboard-ventas-paginacion" aria-label="Paginación de ventas recientes">
+                        <span>Mostrando {{ $salidasRecientes->firstItem() }}–{{ $salidasRecientes->lastItem() }} de {{ $salidasRecientes->total() }} ventas</span>
+                        <div class="dashboard-ventas-paginacion-acciones">
+                            @if($salidasRecientes->previousPageUrl())
+                                <a class="btn-soft" href="{{ $salidasRecientes->previousPageUrl() }}" rel="prev">Ventas más recientes</a>
+                            @endif
+                            @if($salidasRecientes->nextPageUrl())
+                                <a class="btn-soft" href="{{ $salidasRecientes->nextPageUrl() }}" rel="next">Ventas anteriores</a>
+                            @endif
+                        </div>
+                    </nav>
+                @endif
 
             </div>
 

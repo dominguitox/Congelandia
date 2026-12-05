@@ -26,7 +26,7 @@
     --pub-primary-deep: #075e86;
     --pub-primary-soft: #e3f5fc;
     --pub-accent: #f2a03a;
-    --pub-accent-deep: #d9821b;
+    --pub-accent-deep: #a1590d;
     --pub-accent-ink: #3a2500;
     --pub-coral: #d9480f;
     --pub-coral-soft: #ffe6da;
@@ -226,9 +226,9 @@ a:hover {
     box-shadow: 0 14px 26px -18px rgba(217, 130, 27, .9);
 }
 
-.pub-btn--accent:hover {
+.pub-btn--accent:is(:hover, :focus-visible, :active) {
     background: var(--pub-accent-deep);
-    color: var(--pub-accent-ink);
+    color: #fff;
 }
 
 .pub-btn--ghost {
@@ -261,6 +261,13 @@ a:hover {
 
 .pub-btn--block {
     width: 100%;
+}
+
+.pub-btn--icon {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 6px;
 }
 
 .pub-btn svg {
@@ -438,6 +445,74 @@ a:hover {
     align-items: center;
     gap: 12px;
     flex: 0 0 auto;
+}
+
+.pub-nav__shortcuts {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pub-nav__shortcuts .pub-btn--icon {
+    color: #fff;
+    transition: filter .18s ease;
+}
+
+.pub-nav__shortcuts .pub-btn svg {
+    width: 26px;
+    height: 26px;
+}
+
+.pub-nav__shortcuts .pub-btn--icon:is(:hover, :active) {
+    color: #fff;
+    filter: brightness(.86);
+}
+
+.pub-nav__shortcut--whatsapp {
+    background: #12803c;
+}
+
+.pub-nav__shortcut--instagram {
+    background: linear-gradient(32deg, #b85213, #c32c7d 48%, #802ac3);
+}
+
+.pub-nav__shortcut--maps {
+    background: var(--pub-footer);
+}
+
+.pub-nav__shortcut--consulta {
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: .875rem;
+    white-space: nowrap;
+}
+
+.pub-nav__shortcuts .pub-nav__shortcut--consulta svg {
+    width: 20px;
+    height: 20px;
+}
+
+[data-consulta-total]:empty {
+    display: none;
+}
+
+@media (max-width: 359.98px) {
+    .pub-nav__shortcuts {
+        gap: 4px;
+    }
+
+    .pub-nav__shortcut--consulta {
+        gap: 4px;
+        padding-inline: 6px;
+        font-size: .8rem;
+    }
+
+    .pub-nav__shortcuts .pub-nav__shortcut--consulta svg {
+        width: 18px;
+        height: 18px;
+    }
 }
 
 .pub-search {
@@ -958,16 +1033,6 @@ a:hover {
     object-fit: cover;
 }
 
-.pub-product__badges {
-    position: absolute;
-    inset: 12px 12px auto 12px;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    pointer-events: none;
-}
-
 .pub-chip {
     display: inline-flex;
     align-items: center;
@@ -1033,6 +1098,7 @@ a:hover {
 
 .pub-product__foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -1058,6 +1124,27 @@ a:hover {
     font-weight: 700;
     letter-spacing: .08em;
     color: var(--pub-ink-faint);
+}
+
+.pub-product__prices,
+.pub-product__prices dd {
+    margin: 0;
+}
+
+.pub-product__prices dt {
+    font-family: var(--pub-body);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: normal;
+}
+
+.pub-price--previous {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-bottom: 4px;
+    color: var(--pub-ink-soft);
+    font-size: .85rem;
 }
 
 .pub-price--pending {
@@ -1088,29 +1175,159 @@ a:hover {
     color: #fff;
 }
 
-.pub-product__media--empty {
+.pub-consulta {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(27rem, calc(100% - 1.5rem));
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: var(--pub-surface);
+    color: var(--pub-ink);
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.pub-consulta[open] {
+    display: grid;
+    grid-template-rows: auto minmax(7rem, 1fr) auto;
+}
+
+.pub-consulta::backdrop {
+    background: rgb(0 0 0 / .48);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.pub-consulta__head {
+    padding: max(20px, env(safe-area-inset-top)) 18px 16px;
+    background: var(--pub-primary-soft);
+    border-bottom: 1px solid var(--pub-line);
+}
+
+.pub-consulta__titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pub-consulta__titulo form {
+    margin-inline-start: auto;
+}
+
+.pub-consulta__icon {
     display: grid;
     place-items: center;
-    background:
-        radial-gradient(circle at 70% 30%, rgba(10, 154, 214, .14), transparent 55%),
-        repeating-linear-gradient(135deg, transparent 0 14px, rgba(8, 43, 69, .035) 14px 15px),
-        var(--pub-bg-alt);
+    flex: 0 0 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: var(--pub-primary-deep);
+    color: #fff;
 }
 
-.pub-product__empty {
-    display: flex;
-    flex-direction: column;
+.pub-consulta__head h1 {
+    margin: 0;
+    font-family: var(--pub-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.pub-consulta__head p {
+    margin: 12px 0 0;
+    color: var(--pub-ink-soft);
+}
+
+.pub-consulta__contenido {
+    padding: 16px 18px;
+    background: var(--pub-bg);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.pub-consulta__vacia {
+    padding: 18px;
+    background: var(--pub-surface);
+    border: 1px dashed var(--pub-line);
+    border-radius: 8px;
+}
+
+.pub-consulta__vacia p {
+    margin: 6px 0 12px;
+    color: var(--pub-ink-soft);
+}
+
+.pub-consulta__list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pub-consulta__list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 8px;
-    color: var(--pub-primary-deep);
-    opacity: .75;
+    padding: 10px;
+    background: var(--pub-surface);
+    border: 1px solid var(--pub-line);
+    border-radius: 8px;
 }
 
-.pub-product__empty span {
-    font-size: .64rem;
-    font-weight: 800;
-    letter-spacing: .14em;
-    text-transform: uppercase;
+.pub-consulta__nombre {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.pub-consulta__cantidad {
+    width: 3.75rem;
+    min-height: 44px;
+    padding-inline: 10px;
+    border: 1px solid var(--pub-line);
+    border-radius: 4px;
+    background: var(--pub-surface);
+    color: var(--pub-ink);
+}
+
+.pub-consulta__quitar {
+    padding: 0 8px;
+    font-size: .8125rem;
+}
+
+.pub-consulta__acciones {
+    grid-row: 3;
+    padding: 14px 18px max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--pub-line);
+}
+
+.pub-consulta__resumen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-block-end: 10px;
+}
+
+.pub-consulta__acciones p {
+    margin: 8px 0 0;
+    color: var(--pub-ink-soft);
+    font-size: .8125rem;
+    text-align: center;
+}
+
+.pub-consulta button,
+button[data-consulta-agregar] {
+    min-height: 44px;
+}
+
+[data-consulta-abrir][hidden],
+[data-consulta-directa][hidden],
+[data-consulta-agregar][hidden] {
+    display: none;
 }
 
 /* =========================================================
@@ -1543,7 +1760,7 @@ a:hover {
     display: grid;
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     gap: 24px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .pub-card {
@@ -1611,6 +1828,15 @@ a:hover {
     color: var(--pub-primary-deep);
 }
 
+.pub-map-embed {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    border: 0;
+    border-radius: var(--pub-radius);
+}
+
 .pub-map {
     position: relative;
     display: flex;
@@ -1647,6 +1873,7 @@ a:hover {
     place-items: center;
     width: 56px;
     height: 56px;
+    margin-bottom: 12px;
     border-radius: 50%;
     background: var(--pub-accent);
     color: var(--pub-accent-ink);
@@ -1673,18 +1900,13 @@ a:hover {
 
 .pub-contact-side {
     display: grid;
+    grid-template-rows: minmax(300px, 1fr) auto;
     gap: 24px;
 }
 
-.pub-contact-note p {
-    margin: 0 0 18px;
-    color: var(--pub-ink-soft);
-    font-size: .94rem;
-}
-
-.pub-contact-note h2 {
-    margin-bottom: 12px;
-    font-size: 1.45rem;
+.pub-contact-side:not(:has(.pub-map-embed)) {
+    grid-template-rows: auto;
+    align-content: start;
 }
 
 .pub-contact-steps {
@@ -1990,6 +2212,20 @@ body.has-stylebar {
     }
 }
 
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .pub-nav:has([data-consulta-abrir]:not([hidden])) .pub-container {
+        gap: 12px;
+    }
+
+    .pub-nav:has([data-consulta-abrir]:not([hidden])) .pub-search input {
+        width: 125px;
+    }
+
+    .pub-nav:has([data-consulta-abrir]:not([hidden])) .pub-nav__links a {
+        padding-inline: 8px;
+    }
+}
+
 @media (max-width: 1100px) {
     .pub-hero__grid {
         gap: 40px;
@@ -2021,6 +2257,10 @@ body.has-stylebar {
 
     .pub-nav__toggle {
         display: grid;
+    }
+
+    .pub-nav__shortcuts {
+        margin-inline-start: auto;
     }
 
     .pub-nav__collapse {
@@ -2160,6 +2400,11 @@ body.has-stylebar {
 
     .pub-nav .pub-container {
         gap: 12px;
+    }
+
+    .pub-nav__shortcuts {
+        flex-basis: 100%;
+        margin-inline-start: 0;
     }
 
     .pub-hero__title {

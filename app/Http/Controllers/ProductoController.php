@@ -14,8 +14,11 @@ use App\Models\ListaPrecio;
 use App\Models\Producto;
 use App\Models\Promocion;
 use App\Models\Proveedor;
+use App\Support\CodigoBarrasInterno;
 use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -35,8 +38,11 @@ class ProductoController extends Controller
                 : ['idProveedor' => ['exclude'], 'nuevoProveedor' => ['exclude']]),
             'stockInicial' => 'nullable|integer|min:0',
             'precioCompra' => [Rule::requiredIf(fn () => $request->integer('stockInicial') > 0), 'nullable', 'numeric', 'min:0'],
-            'fechaVencimiento' => [Rule::requiredIf(fn () => $request->integer('stockInicial') > 0), 'nullable', 'date', 'after_or_equal:today'],
             'imagen' => 'nullable|image|max:2048',
+        ], [
+            'codigo.required' => 'Ingresa un código de producto o genera uno interno.',
+            'codigo.max' => 'El código no puede superar los 50 caracteres.',
+            'codigo.unique' => 'Este código ya está registrado. Genera un código interno nuevo o ingresa otro distinto.',
         ]);
 
         try {
@@ -70,7 +76,7 @@ class ProductoController extends Controller
                         'codigoProducto' => $request->codigo,
                         'cantidad' => $request->stockInicial,
                         'precioCompra' => $request->precioCompra,
-                        'fechaVencimiento' => $request->fechaVencimiento,
+                        'fechaVencimiento' => null,
                     ]);
                 }
                 if ($request->hasFile('imagen')) {
@@ -89,15 +95,72 @@ class ProductoController extends Controller
 
             return redirect()->back()->with('success', 'Producto creado e ingresado al stock correctamente.');
 
+        } catch (QueryException $e) {
+            // La validación unique puede quedar obsoleta si otra solicitud
+            // registra el mismo código entre la validación y el INSERT.
+            if ($this->esCodigoDuplicado($e)) {
+                throw ValidationException::withMessages([
+                    'codigo' => 'Este código ya está registrado. Genera un código interno nuevo o ingresa otro distinto.',
+                ]);
+            }
+
+            return redirect()->back()->withInput()->with('error', 'Error al crear el producto: '.$e->getMessage());
         } catch (Exception $e) {
             return redirect()->back()->withInput()->with('error', 'Error al crear el producto: '.$e->getMessage());
         }
     }
 
+    public function generarCodigoInterno()
+    {
+        $fecha = now();
+        $prefijo = CodigoBarrasInterno::prefijoFecha($fecha);
+
+        // Solo se consideran códigos con el patrón interno de esa fecha. Se
+        // incluyen los eliminados porque su código sigue ocupando la clave
+        // primaria y no debe reutilizarse.
+        $secuencia = (int) Producto::withTrashed()
+            ->where('codigo', 'like', $prefijo.'%')
+            ->pluck('codigo')
+            ->map(fn ($codigo) => CodigoBarrasInterno::secuenciaDe((string) $codigo, $fecha) ?? 0)
+            ->max();
+
+        for ($intento = 0; $intento < 10; $intento++) {
+            $secuencia++;
+
+            if ($secuencia > CodigoBarrasInterno::MAX_SECUENCIA) {
+                break;
+            }
+
+            $codigo = CodigoBarrasInterno::formatear($fecha, $secuencia);
+
+            if (! Producto::withTrashed()->whereKey($codigo)->exists()) {
+                return response()->json([
+                    'codigo' => $codigo,
+                    'formato' => CodigoBarrasInterno::FORMATO,
+                    'mensaje' => 'Código interno del día '.$fecha->format('d-m-Y').' generado. Revísalo o edítalo antes de guardar.',
+                ])->header('Cache-Control', 'no-store, private');
+            }
+        }
+
+        return response()->json([
+            'message' => 'Se agotó la secuencia diaria de códigos internos ('.CodigoBarrasInterno::MAX_SECUENCIA.'). Ingresa un código manualmente.',
+        ], 503)->header('Cache-Control', 'no-store, private');
+    }
+
     public function listarProductos(Request $request)
     {
+        $pagina = filter_var($request->query('page', 1), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        abort_if($pagina === false, 404, 'La página solicitada no existe.');
+        $parametros = validator($request->query(), [
+            'buscar' => ['nullable', 'string', 'max:100'],
+            'orden' => ['nullable', 'in:alerta,nombre,categoria,proveedor,costo,precio,stock'],
+            'direccion' => ['nullable', 'in:asc,desc'],
+        ])->validate();
+        $buscar = trim($parametros['buscar'] ?? '');
+        $orden = $parametros['orden'] ?? 'nombre';
+        $direccion = $parametros['direccion'] ?? 'asc';
         try {
-            $productos = Producto::conDetalle()->get();
+            $productos = Producto::conDetalle()->orderBy('producto.nombre')->orderBy('producto.codigo')->get();
             // Descomentar para debug
             // dd($productos);
             $proveedores = Proveedor::whereNull('deleted_at')->get();
@@ -110,11 +173,46 @@ class ProductoController extends Controller
                 ->orderByDesc('fechaInicio')
                 ->get();
 
-            return view('inventario.index', compact('productos', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas'));
-
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Error: '.$e->getMessage());
         }
+
+        $stockAlerta = $request->query('stock') === 'alerta';
+        $termino = mb_strtolower($buscar);
+        $productosFiltrados = $productos->filter(fn ($producto) => (! $stockAlerta || $producto->stock < 10)
+            && ($termino === ''
+            || str_contains(mb_strtolower($producto->nombre), $termino)
+            || str_contains(mb_strtolower($producto->codigo), $termino)))
+            ->sort(function ($a, $b) use ($orden, $direccion) {
+                $valor = fn ($producto) => match ($orden) {
+                    'alerta' => $producto->stock == 0 ? 0 : ($producto->stock < 10 ? 1 : 2),
+                    'categoria' => mb_strtolower($producto->categoria ?? 'Sin categoría'),
+                    'proveedor' => mb_strtolower($producto->proveedor ?? 'Sin proveedor'),
+                    'costo' => (float) ($producto->costo ?? 0),
+                    'precio' => (float) ($producto->precio ?? 0),
+                    'stock' => (int) ($producto->stock ?? 0),
+                    default => mb_strtolower($producto->nombre),
+                };
+                $valorA = $valor($a);
+                $valorB = $valor($b);
+                $comparacion = is_string($valorA) ? strcmp($valorA, $valorB) : ($valorA <=> $valorB);
+
+                return ($direccion === 'desc' ? -$comparacion : $comparacion) ?: strcmp($a->codigo, $b->codigo);
+            })->values();
+
+        abort_if($pagina > max(1, (int) ceil($productosFiltrados->count() / 50)), 404, 'La página solicitada no existe.');
+        // Los formularios y totales usan el catálogo completo; solo se pagina la tabla.
+        $productosPagina = (new LengthAwarePaginator(
+            $productosFiltrados->forPage($pagina, 50)->values(),
+            $productosFiltrados->count(),
+            50,
+            $pagina,
+            ['path' => $request->url()],
+        ))->withQueryString();
+
+        $valorInventario = \App\Services\ValorInventario::calcular($productos);
+
+        return view('inventario.index', compact('productos', 'productosPagina', 'proveedores', 'categorias', 'ofertasActivas', 'ofertas', 'valorInventario', 'buscar', 'orden', 'direccion', 'stockAlerta'));
     }
 
     public function registrarIngreso(Request $request)
@@ -127,7 +225,6 @@ class ProductoController extends Controller
             ...$this->reglasRelacion($request, 'idProveedor', 'nuevoProveedor', 'proveedor'),
             'cantidad' => ['required', 'integer', 'min:1'],
             'precioCompra' => ['required', 'numeric', 'min:0'],
-            'fechaVencimiento' => ['required', 'date', 'after_or_equal:today'],
             '_modal' => ['required', 'in:modalRegistrarIngreso'],
         ]);
 
@@ -153,7 +250,7 @@ class ProductoController extends Controller
                 'codigoProducto' => $producto->codigo,
                 'cantidad' => $datos['cantidad'],
                 'precioCompra' => $datos['precioCompra'],
-                'fechaVencimiento' => $datos['fechaVencimiento'],
+                'fechaVencimiento' => null,
             ]);
         });
 
@@ -308,6 +405,14 @@ class ProductoController extends Controller
         } catch (Exception $e) {
             return redirect()->back()->withInput()->with('error', 'Error al editar el producto: '.$e->getMessage());
         }
+    }
+
+    private function esCodigoDuplicado(QueryException $e): bool
+    {
+        $mensaje = $e->getMessage();
+
+        return str_contains($mensaje, 'UNIQUE constraint failed: producto.codigo')
+            || (str_contains($mensaje, 'Duplicate entry') && str_contains($mensaje, 'producto'));
     }
 
     private function reglasRelacion(Request $request, string $campo, string $nombre, string $tabla): array

@@ -22,7 +22,7 @@ Las doce combinaciones están incluidas en el mismo build. Guardar desde Ajustes
 
 `APP_TEMA=congelandia` conserva el diseño original. Por ejemplo, con `APP_COLOR=aurora` utiliza la paleta violeta. `APP_TEMA=md3` activa el diseño Material Design 3 con la paleta elegida: barra superior, navegación, tarjetas, tablas, botones, campos, modales, estados y tipografía Roboto.
 
-**El sitio público mantiene sus temas propios e independientes** (`PUBLIC_ESTILO` y `PUBLIC_SELECTOR_ESTILOS`, más la elección guardada en sesión). Estas variables del panel no modifican el sitio público.
+**El sitio público usa siempre el tema hielo**, independiente de la apariencia del panel. Las antiguas variables `PUBLIC_ESTILO` y `PUBLIC_SELECTOR_ESTILOS`, la preferencia guardada en sesión y los parámetros `estilo` y `selector` ya no modifican el sitio público.
 
 ## Compatibilidad
 

@@ -1,5 +1,7 @@
 @extends('layouts.public')
 
+@section('title', 'Página no encontrada | Congelandia')
+
 @section('content')
     <div class="container text-center py-5">
         <div class="row justify-content-center">

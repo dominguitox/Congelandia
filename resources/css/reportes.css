@@ -22,12 +22,14 @@
 .reportes-filtro-panel { margin-bottom: var(--space-xl); }
 .reportes-filtros {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
     gap: var(--space-md);
     align-items: end;
 }
 .reportes-filtros .form-control { min-height: var(--control-height); }
 .reportes-filtros > div { min-width: 0; }
+.reportes-accesos { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.reportes-accesos .btn-soft { padding: var(--space-xs) var(--space-sm); font-size: var(--fs-sm); }
 .reportes-nota, .reportes-contexto { font-size: var(--fs-sm); color: var(--color-text-muted); line-height: 1.6; }
 .reportes-nota { margin: var(--space-md) 0 0; }
 .reportes-contexto { margin-bottom: var(--space-xl); }
@@ -42,6 +44,12 @@
     margin-bottom: var(--space-xl);
 }
 .reportes-columnas > .panel { min-width: 0; margin-top: 0; }
+.reportes-columnas:has(> .panel:only-child) { grid-template-columns: minmax(0, 1fr); }
+.reportes-columnas--ventas { align-items: stretch; }
+.reportes-columnas--ventas > .panel { display: flex; flex-direction: column; }
+.reportes-ranking--categorias { align-content: start; flex: 1; }
+.reportes-ranking-paginacion { padding: 0 var(--space-xl) var(--space-md); }
+.reportes-ranking-paginacion .reportes-cal-controles { margin-bottom: 0; }
 .reportes-ranking { display: grid; gap: var(--space-xl); }
 .reportes-ranking-label { display: flex; justify-content: space-between; gap: var(--space-md); font-size: var(--fs-sm); }
 .reportes-ranking-label strong { overflow-wrap: anywhere; }
@@ -69,6 +77,43 @@
 .reportes-calor--4 { background: var(--color-primary-active); color: var(--color-text-light); font-weight: 700; }
 .reportes-leyenda { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); font-size: var(--fs-xs); color: var(--color-text-muted); }
 .reportes-leyenda i { width: var(--space-lg); height: var(--space-sm); border-radius: var(--radius-2xs); border: 1px solid var(--color-border-soft); }
+.reportes-cal-controles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin: var(--space-md) 0; }
+.reportes-cal-controles .form-control { width: auto; max-width: 100%; }
+.reportes-cal-scroll { overflow-x: auto; margin-top: var(--space-md); }
+.reportes-calendario { width: 100%; min-width: 980px; table-layout: fixed; border-collapse: collapse; }
+.reportes-calendario th, .reportes-calendario td { border: 1px solid var(--color-border); padding: var(--space-sm); vertical-align: top; }
+.reportes-calendario th { background: var(--color-surface-alt); color: var(--color-text); text-align: center; }
+.reportes-calendario td { height: 160px; background: var(--color-surface); }
+.reportes-calendario .reportes-cal-adyacente { background: var(--color-surface-alt); }
+.reportes-calendario .reportes-cal-seleccion { box-shadow: inset 0 0 0 3px var(--color-primary); }
+.reportes-calendario .reportes-cal-hoy {
+    --reportes-hoy-borde: color-mix(in srgb, var(--color-primary) 45%, var(--color-surface));
+    background: var(--color-primary-softer);
+    box-shadow: inset 0 0 0 2px var(--reportes-hoy-borde);
+}
+.reportes-calendario .reportes-cal-hoy.reportes-cal-seleccion { box-shadow: inset 0 0 0 3px var(--reportes-hoy-borde); }
+.reportes-cal-hoy-etiqueta { margin-left: var(--space-xs); color: var(--color-text-muted); font-size: var(--fs-xs); font-weight: 500; }
+.reportes-cal-dia { display: block; padding: var(--space-xs) 0; font-weight: 700; color: var(--color-primary-hover); }
+.reportes-cal-resumen { display: block; color: var(--color-text); font-size: var(--fs-xs); margin-bottom: var(--space-sm); }
+.reportes-cal-eventos { max-height: 260px; overflow-y: auto; }
+.reportes-evento { background: var(--color-primary-soft); border-left: 3px solid var(--color-primary); margin-top: var(--space-xs); padding: var(--space-xs); font-size: var(--fs-xs); color: var(--color-text); overflow-wrap: anywhere; }
+.reportes-evento summary { cursor: pointer; font-weight: 600; }
+.reportes-evento p { margin: var(--space-xs) 0; }
+.reportes-evento a { color: var(--color-primary-hover); text-decoration: underline; }
+.reportes-evento--feriado { background: var(--color-surface-alt); border-color: var(--color-text-muted); }
+.reportes-evento--stock { background: var(--color-surface-alt); border-color: var(--color-danger); }
+.reportes-evento--pausado { border-left-style: dashed; }
+/* Colores propios del evento: idénticos entre temas, estados y días de la oferta. */
+.reportes-evento--oferta {
+    background: hsl(var(--oferta-tono) 72% 92%);
+    color: hsl(var(--oferta-tono) 65% 24%);
+    border-color: hsl(var(--oferta-tono) 65% 24%);
+}
+.reportes-evento--oferta :is(summary, a) { color: inherit; }
+.reportes-oferta-tramo { display: block; font-weight: 700; margin-top: var(--space-xs); }
+.reportes-tabla-larga { max-height: 420px; overflow: auto; }
+.reportes-tabla-larga thead th { position: sticky; top: 0; z-index: 1; background: var(--color-surface-alt); }
+.reportes-page #detalle-fecha, .reportes-page #pronostico-stock { scroll-margin-top: var(--space-xl); }
 @media (max-width: 1100px) {
     .reportes-columnas { grid-template-columns: minmax(0, 1fr); }
     .reportes-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -79,3 +124,20 @@
     .reportes-tab { text-align: center; }
     .reportes-ranking-label { flex-wrap: wrap; }
 }
+.solicitud-mensaje label { display: block; margin-top: .75rem; }
+.solicitudes-panel { margin-bottom: var(--space-xl); }
+.solicitudes-detalle summary { display: inline-flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .75rem 1.1rem; background: var(--color-primary); color: var(--color-text-light); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; list-style: none; }
+.solicitudes-detalle summary::-webkit-details-marker { display: none; }
+.solicitudes-detalle summary:hover { background: var(--color-primary-hover); }
+.solicitudes-indicador { width: .55rem; height: .55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -.25rem; }
+.solicitudes-detalle[open] .solicitudes-indicador { transform: rotate(225deg); margin-top: .25rem; }
+.solicitudes-detalle > p { color: var(--color-text-muted); margin-top: 1rem; }
+.solicitud-lista, .prioridad-lista { max-height: 30rem; overflow: auto; }
+.solicitud-lista thead, .prioridad-lista thead { position: sticky; top: 0; z-index: 1; }
+.solicitud-fila[hidden] { display: none; }
+.solicitud-busqueda { max-width: 28rem; margin-block: 1rem; }
+.solicitud-busqueda label { display: block; }
+.solicitud-tabla { margin-bottom: 1rem; }
+.solicitud-tabla input[type=number] { min-width: 6rem; max-width: 8rem; }
+.solicitud-tabla select { min-width: 12rem; }
+.solicitud-acciones { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }

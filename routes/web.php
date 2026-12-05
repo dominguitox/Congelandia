@@ -25,6 +25,11 @@ use App\Http\Controllers\Auth\Logout;
 // SITIO PÚBLICO
 // =========================================================
 
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])
+    ->name('public.sitemap');
+Route::get('/robots.txt', [\App\Http\Controllers\SitemapController::class, 'robots'])
+    ->name('public.robots');
+
 Route::get('/offline', [\App\Http\Controllers\PwaController::class, 'index'])->name('offline.index');
 Route::get('/offline-sw.js', [\App\Http\Controllers\PwaController::class, 'worker']);
 
@@ -108,6 +113,9 @@ Route::middleware('auth')->group(function () {
         [DashboardController::class, 'index']
     )->name('dashboard.index');
 
+    Route::get('/dashboard/ventas', [DashboardController::class, 'ventas'])
+        ->name('dashboard.ventas');
+
 
     // =====================================================
     // REPORTES
@@ -117,6 +125,9 @@ Route::middleware('auth')->group(function () {
         '/reportes',
         [ReporteController::class, 'index']
     )->middleware('role:Administrador')->name('reportes.index');
+
+    Route::post('/reportes/solicitudes', [ReporteController::class, 'prepararSolicitud'])
+        ->middleware('role:Administrador')->name('reportes.solicitudes');
 
 
     // =====================================================
@@ -325,5 +336,10 @@ Route::middleware([
         '/productos/guardar',
         [ProductoController::class, 'crearProducto']
     )->name('productos.crearProducto');
+
+    Route::post(
+        '/productos/codigo-interno',
+        [ProductoController::class, 'generarCodigoInterno']
+    )->name('productos.generarCodigoInterno');
 
 });

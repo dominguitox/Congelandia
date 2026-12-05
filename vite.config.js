@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/css/theme/win7.css',
                 'resources/css/theme/jorgelio.css',
                 'resources/css/reportes.css',
+                'resources/js/solicitudes-proveedor.js',
 
                 'resources/css/theme/themes/aurora.css',
                 'resources/css/theme/themes/esmeralda.css',
@@ -46,6 +47,7 @@ export default defineConfig({
                 'resources/css/auth.css',
 
                 'resources/css/public.css',
+                'resources/js/consulta-publica.js',
                 'resources/css/public-temas/fresco.css',
                 'resources/css/public-temas/feria.css',
                 'resources/css/public-temas/hielo.css',

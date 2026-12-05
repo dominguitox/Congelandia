@@ -71,7 +71,7 @@ test('preferencia del dispositivo permanece al cerrar sesion y cambiar de cuenta
         ->assertSee('data-color="esmeralda"', false)->assertSee('class="bg-light win7"', false);
     $this->actingAs(usuarioParaAjustes('Cajero'))->get(route('pos.index'))->assertOk()
         ->assertSee('data-theme="win7"', false)->assertSee('data-color="esmeralda"', false);
-    $this->get('/contacto?estilo=feria')->assertOk()->assertSee('data-estilo="feria"', false)
+    $this->get('/contacto?estilo=feria')->assertOk()->assertSee('data-estilo="hielo"', false)
         ->assertDontSee('data-theme=', false)->assertDontSee('data-color=', false)
         ->assertDontSee('class="bg-light win7"', false);
 });

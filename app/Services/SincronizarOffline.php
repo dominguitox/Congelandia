@@ -64,7 +64,7 @@ class SincronizarOffline
                     $venta = app(CobroVenta::class)->registrar([
                         ...$datos, 'claveOperacion' => $operacion['id'],
                     ], (int) $usuario->idUsuario)['salida'];
-                    $resultado = ['idSalida' => $venta->idSalida, 'vuelto' => (int) $venta->vuelto];
+                    $resultado = ['idSalida' => $venta->idSalida, 'folio' => $venta->folio, 'vuelto' => (int) $venta->vuelto];
                 } elseif ($operacion['tipo'] === 'ingreso') {
                     $ingreso = Ingreso::create([
                         'fecha' => now(), 'idProveedor' => $datos['idProveedor'] ?? null,
@@ -128,9 +128,7 @@ class SincronizarOffline
                 'stock' => ['required', 'integer'],
                 'idProveedor' => ['nullable', 'integer', $existente('proveedor', 'idProveedor')],
                 'precioCompra' => ['required', 'numeric', 'min:0', 'max:9999999999'],
-                // Un ingreso guardado ayer sigue siendo válido al sincronizar:
-                // el vencimiento se compara con su fecha local original.
-                'fechaVencimiento' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.Carbon::parse($operacion['fechaLocal'])->toDateString()],
+                'fechaVencimiento' => ['nullable', 'date_format:Y-m-d'],
             ],
             'merma' => [
                 'codigoProducto' => ['required', 'string', 'max:255'],
@@ -139,7 +137,12 @@ class SincronizarOffline
                 'motivo' => ['required', Rule::in(['Merma por Vencimiento', 'Merma por Daño'])],
             ],
         };
-        $datos = Validator::make($operacion['datos'], $reglas)->validate();
+        $datos = Validator::make($operacion['datos'], $reglas, [
+            'idTipo.exists' => 'El tipo de venta ya no está disponible. Conserva el movimiento para revisión.',
+            'rutCliente.exists' => 'El cliente de la venta ya no está disponible. Conserva el movimiento para revisión.',
+            'pagos.*.idMetodo.exists' => 'Un método de pago de la venta ya no está disponible. Conserva el movimiento para revisión.',
+            'idProveedor.exists' => 'El proveedor del ingreso ya no está disponible. Conserva el movimiento para revisión.',
+        ])->validate();
         if ($operacion['tipo'] === 'ingreso') {
             Validator::make(['totalCompra' => $datos['cantidad'] * $datos['precioCompra']], ['totalCompra' => 'numeric|max:9999999999'])->validate();
         }
