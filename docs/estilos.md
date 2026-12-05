@@ -152,13 +152,13 @@ Los módulos que todavía usan clases Bootstrap (POS, dashboard, modales) se ali
 
 ## Sistema de temas
 
-El panel separa el **sistema visual** (Congelandia, Material Design 3 o Windows 7) de la **paleta** (base, aurora, esmeralda o coral). Los administradores eligen ambos en **Ajustes**, con persistencia por dispositivo/navegador. El sitio público conserva su configuración propia e independiente. Ver [Configuración de temas](temas.md) para ejemplos y compatibilidad.
+El panel separa el **sistema visual** (Congelandia, Material Design 3, Windows 7 o Jorgelio) de la **paleta** (base, aurora, esmeralda o coral). Los administradores eligen ambos en **Ajustes**, con persistencia por dispositivo/navegador. El sitio público conserva su configuración propia e independiente. Ver [Configuración de temas](temas.md) para ejemplos y compatibilidad.
 
 ### Temas incluidos
 
 | `APP_COLOR` | Apariencia |
 | --- | --- |
-| `base` (por defecto) | Cian/celeste original |
+| `base` (por defecto) | Acento propio del tema (celeste para Congelandia, azul para Jorgelio) |
 | `aurora` | Violeta |
 | `esmeralda` | Verde |
 | `coral` | Rosa/rojo cálido |

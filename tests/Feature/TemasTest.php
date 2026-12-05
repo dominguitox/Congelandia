@@ -44,17 +44,19 @@ test('resuelve tema y color con compatibilidad y valores seguros', function ($th
     'windows 7 por defecto' => ['win7', null, 'win7', 'base'],
     'normaliza windows 7' => [' WIN7 ', ' CORAL ', 'win7', 'coral'],
     'windows 7 color desconocido' => ['win7', 'inexistente', 'win7', 'base'],
+    'jorgelio por defecto' => ['jorgelio', null, 'jorgelio', 'base'],
+    'normaliza jorgelio' => [' JORGELIO ', ' CORAL ', 'jorgelio', 'coral'],
     'tema desconocido' => ['inexistente', 'coral', 'congelandia', 'coral'],
     'color desconocido' => ['md3', 'inexistente', 'md3', 'base'],
     'rutas no permitidas' => ['../../app', '../../public', 'congelandia', 'base'],
     'vacios' => ['', '', 'congelandia', 'base'],
 ]);
 
-test('el acceso aplica las doce combinaciones sin alterar los temas del sitio publico', function () {
+test('el acceso aplica las dieciseis combinaciones sin alterar el sitio publico', function () {
     Artisan::call('migrate:fresh');
     $this->withoutVite();
 
-    foreach (['congelandia', 'md3', 'win7'] as $style) {
+    foreach (['congelandia', 'md3', 'win7', 'jorgelio'] as $style) {
         foreach (['base', 'esmeralda', 'aurora', 'coral'] as $color) {
             config(['theme' => configurationForTheme($style, $color)]);
             $response = $this->get('/login')->assertOk()

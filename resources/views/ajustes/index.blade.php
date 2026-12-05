@@ -40,7 +40,7 @@
                     <label for="color" class="form-label">Color</label>
                     <select id="color" name="color" class="form-select @error('color') is-invalid @enderror"
                         @error('color') aria-invalid="true" aria-describedby="color-error" @enderror required>
-                        @foreach(['base' => 'Base (celeste)', 'esmeralda' => 'Esmeralda', 'aurora' => 'Aurora', 'coral' => 'Coral'] as $value => $label)
+                        @foreach(['base' => 'Base del tema', 'esmeralda' => 'Esmeralda', 'aurora' => 'Aurora', 'coral' => 'Coral'] as $value => $label)
                             <option value="{{ $value }}" @selected(old('color', $appearance['color']) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>

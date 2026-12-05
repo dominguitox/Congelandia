@@ -76,6 +76,18 @@ test('preferencia del dispositivo permanece al cerrar sesion y cambiar de cuenta
         ->assertDontSee('class="bg-light win7"', false);
 });
 
+test('jorgelio se aplica en los modulos internos con la paleta elegida', function () {
+    $this->actingAs(usuarioParaAjustes())
+        ->withCookie(DeviceTheme::COOKIE, json_encode(['theme' => 'jorgelio', 'color' => 'coral']));
+
+    foreach (['dashboard.index', 'pos.index', 'inventario.index', 'historial.index', 'reportes.index'] as $route) {
+        $this->get(route($route))->assertOk()
+            ->assertSee('data-theme="jorgelio"', false)
+            ->assertSee('data-color="coral"', false)
+            ->assertSee('aria-current="page"', false);
+    }
+});
+
 test('valores de preferencias invalidos no se guardan', function (array $preferences) {
     $this->actingAs(usuarioParaAjustes())->putJson(route('ajustes.update'), $preferences)
         ->assertUnprocessable()->assertCookieMissing(DeviceTheme::COOKIE);

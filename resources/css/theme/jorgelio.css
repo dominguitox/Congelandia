@@ -1,59 +1,299 @@
-﻿/* Lenguaje visual de Jorgelio: superficies planas, bordes rectos y color funcional. */
+/* Jorgelio: marco grafito, superficies planas y acentos funcionales. */
 :root[data-theme="jorgelio"] {
-    --color-text: #333333;
-    --color-text-heading: #333333;
-    --color-text-muted: #666666;
-    --color-text-soft: #666666;
-    --color-surface: #fdfdfc;
-    --color-surface-alt: #f5f5f1;
-    --color-surface-input: #ffffff;
-    --color-page-bg: #fdfdfc;
-    --color-border: #e6e6e0;
-    --color-border-soft: #e6e6e0;
-    --color-table-header: #cce1b8;
-    --color-success-bg: #cce1b8;
-    --color-warning-bg: #fce367;
-    --color-danger-bg: #f1bfcc;
-    --color-info-bg: #a8cedc;
-    --color-purple-bg: #cdbdf1;
-    --color-navy-dark: #333333;
-    --color-navy-mid: #333333;
-    --color-ice: #b9cf9f;
-    --color-ice-hover: #cce1b8;
-    --radius-2xs: 0px; --radius-xs: 0px; --radius-sm: 0px;
-    --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px;
-    --radius-2xl: 0px; --radius-3xl: 0px; --radius-pill: 0px;
-    --shadow-card: none; --shadow-card-soft: none; --shadow-card-md: none;
-    --shadow-modal: none; --shadow-modal-lg: none;
-    --font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --color-text: #272b27;
+    --color-text-heading: #202520;
+    --color-text-muted: #4e584f;
+    --color-text-soft: #566057;
+    --color-text-faint: #5c665d;
+    --color-surface: #fff;
+    --color-surface-alt: #f2f4ef;
+    --color-surface-input: #fff;
+    --color-page-bg: #f4f5f1;
+    --color-border: #b8c0b5;
+    --color-border-soft: #d7ded3;
+    --jorgelio-control-border: #788375;
+    --color-table-header: var(--color-primary-soft);
+
+    --color-success: #2d5e35;
+    --color-success-bg: #e1edd9;
+    --color-warning: #795300;
+    --color-warning-bg: #f9edbb;
+    --color-danger: #952544;
+    --color-danger-bg: #fae4eb;
+    --color-danger-strong: #a02e4c;
+    --color-info: #225d75;
+    --color-info-bg: #e1f0f5;
+    --color-purple: #63438b;
+    --color-purple-bg: #efe7f8;
+
+    --color-btn-muted-bg: #e7ebe4;
+    --color-btn-muted-bg-hover: #dbe3d7;
+    --color-btn-muted-text: #3e493e;
+    --color-btn-neutral-bg: var(--color-surface-alt);
+    --color-btn-neutral-text: var(--color-text-muted);
+    --color-btn-expand-bg: var(--color-primary-softer);
+    --color-btn-expand-bg-hover: var(--color-primary-soft);
+    --color-btn-expand-text: var(--color-primary);
+    --color-navy-dark: #2b302c;
+    --color-navy-mid: #383f39;
+    --color-ice: #cce1b8;
+    --color-ice-hover: #e1edd9;
+
+    --radius-2xs: 2px;
+    --radius-xs: 3px;
+    --radius-sm: 3px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 4px;
+    --radius-2xl: 4px;
+    --radius-3xl: 4px;
+    --radius-pill: 3px;
+    --shadow-card: none;
+    --shadow-card-soft: none;
+    --shadow-card-md: none;
 }
+
+/* Las acciones sólidas usan texto blanco en las cuatro paletas. */
 :root[data-theme="jorgelio"][data-color="base"] {
-    --color-primary: #315df8;
-    --color-primary-hover: #234bd0;
-    --color-primary-active: #1d3da9;
-    --color-primary-soft: #dce4ff;
-    --color-primary-softer: #f0f3ff;
+    --color-primary: #3155ce;
+    --color-primary-hover: #2645ad;
+    --color-primary-active: #1b378f;
+    --color-primary-soft: #e3eaff;
+    --color-primary-softer: #f1f4ff;
 }
-html[data-theme="jorgelio"] body { background: var(--color-page-bg) !important; color: var(--color-text); font-family: var(--font-family); }
-html[data-theme="jorgelio"] .app-header { background: #333 !important; box-shadow: none !important; }
-html[data-theme="jorgelio"] .sidebar { background: #fdfdfc; border-right: 1px solid #e6e6e0; box-shadow: none; }
-html[data-theme="jorgelio"] .sidebar ul li a { color: #333; border-radius: 0; }
-html[data-theme="jorgelio"] .sidebar ul li a:hover { background: #cce1b8; color: #333; }
-html[data-theme="jorgelio"] .sidebar ul li a[aria-current="page"] { background: #b9cf9f; color: #333; }
-html[data-theme="jorgelio"] .sidebar-logout { color: #333; }
-html[data-theme="jorgelio"] .app-main { background: #fdfdfc; }
-html[data-theme="jorgelio"] :is(.page-title h1, .page-title h2, .clientes-header h2, .proveedores-title h2, .historial-header h2) { color: #333; font-weight: 700; letter-spacing: -.03em; }
-html[data-theme="jorgelio"] :is(.panel, .card, .stat-tile, .cliente-card, .proveedor-card, .stat-card, .historial-card, .clientes-table, .proveedores-table-container, .auth-card) { border: 1px solid #e6e6e0; border-radius: 0; box-shadow: none !important; }
-html[data-theme="jorgelio"] :is(.panel-head, .card-header) { background: #f5f5f1; border-color: #e6e6e0; }
-html[data-theme="jorgelio"] .panel-head--accent { background: #b9cf9f; }
-html[data-theme="jorgelio"] .panel-head--accent :is(h2, h3, p) { color: #333; }
-html[data-theme="jorgelio"] :is(.card-icon, .btn, .btn-solid, .btn-soft, .btn-outline, .btn-modal, .btn-agregar, .btn-nuevo-proveedor, .icon-btn, .btn-accion, .btn-accion-proveedor, .form-control, .form-select, .badge, .pill, .estado-badge, .modal-content, .modal-proveedor, .modal-confirmacion, .modal-historial-contenido, .modal-pago-contenido, .modal-editar-contenido, .alert) { border-radius: 0; box-shadow: none; }
-html[data-theme="jorgelio"] :is(.btn, .btn-solid, .btn-soft, .btn-outline, .btn-modal, .icon-btn, .btn-accion):hover { transform: none; filter: brightness(.93); box-shadow: none; }
-html[data-theme="jorgelio"] :is(.btn, .btn-solid, .btn-soft, .btn-outline, .icon-btn, .sidebar a) { transition: background-color 180ms ease, color 180ms ease, filter 180ms ease; }
-html[data-theme="jorgelio"] :is(input, select, textarea):focus { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-soft); }
-html[data-theme="jorgelio"] :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-html[data-theme="jorgelio"] :is(.data-table, .clientes-table table, .proveedores-table, .historial-table) th { background: #cce1b8; color: #333; }
-html[data-theme="jorgelio"] :is(.modal-header, .modal-footer) { border-color: #e6e6e0; }
+
+:root[data-theme="jorgelio"][data-color="esmeralda"] {
+    --color-primary: #176b53;
+    --color-primary-hover: #125641;
+    --color-primary-active: #0b4836;
+}
+
+:root[data-theme="jorgelio"][data-color="aurora"] {
+    --color-primary: #6042b7;
+    --color-primary-hover: #503496;
+    --color-primary-active: #41287e;
+}
+
+:root[data-theme="jorgelio"][data-color="coral"] {
+    --color-primary: #a8325b;
+    --color-primary-hover: #862647;
+    --color-primary-active: #701c3a;
+}
+
+html[data-theme="jorgelio"] {
+    scroll-padding-block-start: calc(var(--header-height) + var(--space-md));
+}
+
+html[data-theme="jorgelio"] body.bg-light {
+    background-color: var(--color-page-bg) !important;
+}
+
+html[data-theme="jorgelio"] .app-header {
+    box-shadow: none !important; /* Utilidad shadow-sm de Bootstrap. */
+}
+
+html[data-theme="jorgelio"] .app-user .badge {
+    --bs-info-rgb: 225, 237, 217;
+}
+
+html[data-theme="jorgelio"] .sidebar {
+    background: var(--color-surface);
+    border-inline-end: 1px solid var(--color-border-soft);
+}
+
+html[data-theme="jorgelio"] .sidebar ul {
+    gap: 2px;
+}
+
+html[data-theme="jorgelio"] .sidebar ul li a {
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+}
+
+html[data-theme="jorgelio"] .sidebar ul li a:hover {
+    border-left-color: var(--color-border);
+    background: var(--color-surface-alt);
+}
+
+html[data-theme="jorgelio"] .sidebar ul li a[aria-current="page"] {
+    background: var(--color-primary-soft);
+    border-left-color: var(--color-primary) !important; /* .link-sidebar-seleccionado */
+    color: var(--color-primary-hover);
+}
+
+html[data-theme="jorgelio"] .sidebar-logout {
+    width: 100%;
+    margin-inline: 0;
+    color: var(--color-danger);
+    border-color: var(--jorgelio-control-border);
+}
+
+html[data-theme="jorgelio"] .sidebar-logout:hover {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger);
+}
+
+html[data-theme="jorgelio"] .offline-capsule {
+    border-color: var(--color-ice);
+    border-radius: var(--radius-sm);
+    background: var(--color-success-bg);
+    color: var(--color-text);
+}
+
+html[data-theme="jorgelio"] .alert-info {
+    --bs-alert-bg: var(--color-info-bg);
+    --bs-alert-color: var(--color-info);
+}
+
+html[data-theme="jorgelio"] .text-primary {
+    color: var(--color-primary) !important; /* Utilidad de Bootstrap. */
+}
+
+html[data-theme="jorgelio"] .app-main:has(.auth-page) {
+    margin-inline-start: 0;
+}
+
+html[data-theme="jorgelio"] body:has(.auth-page) :is(.sidebar, .app-user) {
+    display: none;
+}
+
+html[data-theme="jorgelio"] :is(.panel, .auth-card) {
+    border: 1px solid var(--color-border);
+}
+
+html[data-theme="jorgelio"] :is(.panel-head, .card-header) {
+    background: var(--color-surface-alt);
+}
+
+html[data-theme="jorgelio"] .panel-head--accent {
+    background: var(--color-success-bg);
+    border-bottom: 1px solid var(--color-border-soft);
+}
+
+html[data-theme="jorgelio"] .panel-head--accent :is(h2, h3, p) {
+    color: var(--color-text);
+}
+
+/* Mantener los bordes tenues de las superficies sin usarlos en los campos. */
+html[data-theme="jorgelio"] :is(.form-control, .form-select, .buscador-producto,
+    .form-grid input, .pago-form-group :is(input, select), .editar-form-group input,
+    .campo-proveedor input, .pos-vistas button, .btn-outline) {
+    border-color: var(--jorgelio-control-border);
+}
+
+html[data-theme="jorgelio"] :is(.is-invalid, [aria-invalid="true"]) {
+    border-color: var(--color-danger);
+}
+
+html[data-theme="jorgelio"] :is(.buscador-producto:focus-within, .pos-vistas button[aria-pressed="true"], .btn-outline:hover) {
+    border-color: var(--color-primary);
+}
+
+html[data-theme="jorgelio"] .buscador-producto:focus-within,
+html[data-theme="jorgelio"] :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+html[data-theme="jorgelio"] :is(.app-header, .modal-header.text-white) :focus-visible {
+    outline-color: var(--color-text-light);
+}
+
+html[data-theme="jorgelio"] .buscador-producto input:focus-visible {
+    outline: none; /* El foco rodea todo el buscador. */
+}
+
+html[data-theme="jorgelio"] .producto-card-fijar {
+    border-color: var(--color-primary);
+    border-radius: var(--radius-sm);
+    color: var(--color-primary);
+}
+
+html[data-theme="jorgelio"] .producto-card-fijar:hover {
+    background: var(--color-primary-soft);
+}
+
+html[data-theme="jorgelio"] .producto-card-fijar[aria-pressed="true"] {
+    background: var(--color-primary);
+    color: var(--color-text-light);
+}
+
+html[data-theme="jorgelio"] .stat-tile--link:hover {
+    border-color: var(--color-primary);
+    transform: none;
+}
+
+@media (max-width: 991.98px) {
+    html[data-theme="jorgelio"] .sidebar:not(.sidebar--abierto) {
+        visibility: hidden;
+    }
+
+    html[data-theme="jorgelio"] .app-menu-btn {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    /* Reservar una fila para el estado evita solaparlo con el contenido. */
+    :root[data-theme="jorgelio"]:has(.offline-capsule) {
+        --header-height: 96px;
+    }
+
+    :root[data-theme="jorgelio"]:has(.app-update-notice:not([hidden])) {
+        --header-height: 144px;
+    }
+
+    html[data-theme="jorgelio"] .app-header:has(.offline-capsule) .container-fluid {
+        display: grid !important; /* Utilidad d-flex de Bootstrap. */
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 4px var(--space-xs);
+    }
+
+    html[data-theme="jorgelio"] .app-header .navbar-brand {
+        margin-inline-end: 0;
+    }
+
+    html[data-theme="jorgelio"] .app-header .app-user {
+        grid-column: 3;
+        grid-row: 1;
+        max-width: none;
+    }
+
+    html[data-theme="jorgelio"] :is(.offline-capsule, .app-update-notice) {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: none;
+        min-height: 32px;
+        margin: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    html[data-theme="jorgelio"] .app-user-name {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    :root[data-theme="jorgelio"] {
+        --jorgelio-control-border: ButtonText;
+    }
+
+    html[data-theme="jorgelio"] .sidebar ul li a[aria-current="page"] {
+        border-left-color: Highlight !important;
+    }
+
+    html[data-theme="jorgelio"] :focus-visible,
+    html[data-theme="jorgelio"] .buscador-producto:focus-within {
+        outline-color: Highlight;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    html[data-theme="jorgelio"] *, html[data-theme="jorgelio"] *::before, html[data-theme="jorgelio"] *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    html[data-theme="jorgelio"] *, html[data-theme="jorgelio"] *::before, html[data-theme="jorgelio"] *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

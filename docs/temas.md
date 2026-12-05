@@ -15,10 +15,10 @@ APP_COLOR=esmeralda
 
 | Variable | Valores | Predeterminado |
 | --- | --- | --- |
-| `APP_TEMA` | `congelandia`, `md3`, `win7` | `congelandia` |
-| `APP_COLOR` | `base` (celeste), `esmeralda`, `aurora`, `coral` | `base` |
+| `APP_TEMA` | `congelandia`, `md3`, `win7`, `jorgelio` | `congelandia` |
+| `APP_COLOR` | `base` (propia de cada tema), `esmeralda`, `aurora`, `coral` | `base` |
 
-Las doce combinaciones están incluidas en el mismo build. Guardar desde Ajustes no requiere recompilar ni limpiar caché. Si se cambian los valores iniciales en `.env` y Laravel tiene configuración en caché, ejecutar `php artisan config:cache`; en desarrollo se puede usar `php artisan config:clear`.
+Las dieciséis combinaciones están incluidas en el mismo build. Guardar desde Ajustes no requiere recompilar ni limpiar caché. Si se cambian los valores iniciales en `.env` y Laravel tiene configuración en caché, ejecutar `php artisan config:cache`; en desarrollo se puede usar `php artisan config:clear`.
 
 `APP_TEMA=congelandia` conserva el diseño original. Por ejemplo, con `APP_COLOR=aurora` utiliza la paleta violeta. `APP_TEMA=md3` activa el diseño Material Design 3 con la paleta elegida: barra superior, navegación, tarjetas, tablas, botones, campos, modales, estados y tipografía Roboto.
 
@@ -60,3 +60,9 @@ La paleta seleccionada aporta el acento a los marcos Aero, la navegación y los 
 Las acciones destructivas usan tonos rojos propios en reposo, hover, pulsación y foco, incluso en los botones de icono y al quitar productos de la boleta. Estos estados son independientes de `APP_COLOR`.
 
 7.css aporta estilos sin JavaScript. Bootstrap y los scripts actuales siguen controlando los modales, el menú y el POS. No se agregan controles decorativos de ventana sin funcionalidad.
+
+## Jorgelio
+
+Elige **Jorgelio** en **Ajustes → Apariencia**, o usa `APP_TEMA=jorgelio` como valor inicial. Combina una barra superior grafito, superficies planas y esquinas discretas. La paleta base usa azul; las otras tres cambian el acento de acciones, navegación y tablas sin alterar los colores funcionales de éxito, advertencia o error.
+
+El tema se aplica al panel y al inicio de sesión. La pantalla independiente `/offline` y el sitio público conservan su apariencia.
