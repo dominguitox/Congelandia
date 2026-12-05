@@ -30,7 +30,7 @@
                     <label for="theme" class="form-label">Tema</label>
                     <select id="theme" name="theme" class="form-select @error('theme') is-invalid @enderror"
                         @error('theme') aria-invalid="true" aria-describedby="theme-error" @enderror required>
-                        @foreach(['congelandia' => 'Congelandia', 'md3' => 'Material Design 3', 'win7' => 'Windows 7'] as $value => $label)
+                        @foreach(['congelandia' => 'Congelandia', 'md3' => 'Material Design 3', 'win7' => 'Windows 7', 'jorgelio' => 'Jorgelio'] as $value => $label)
                             <option value="{{ $value }}" @selected(old('theme', $appearance['style']) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -40,7 +40,7 @@
                     <label for="color" class="form-label">Color</label>
                     <select id="color" name="color" class="form-select @error('color') is-invalid @enderror"
                         @error('color') aria-invalid="true" aria-describedby="color-error" @enderror required>
-                        @foreach(['base' => 'Base (celeste)', 'esmeralda' => 'Esmeralda', 'aurora' => 'Aurora', 'coral' => 'Coral'] as $value => $label)
+                        @foreach(['base' => 'Base del tema', 'esmeralda' => 'Esmeralda', 'aurora' => 'Aurora', 'coral' => 'Coral'] as $value => $label)
                             <option value="{{ $value }}" @selected(old('color', $appearance['color']) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>

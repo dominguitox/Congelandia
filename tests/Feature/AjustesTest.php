@@ -34,7 +34,7 @@ test('cajero no ve ajustes ni puede cambiar la preferencia del dispositivo', fun
 test('admin guarda todas las combinaciones sin cambiar la configuracion global', function () {
     $this->actingAs(usuarioParaAjustes());
     $original = config('theme');
-    foreach (['congelandia', 'md3', 'win7'] as $style) {
+    foreach (['congelandia', 'md3', 'win7', 'jorgelio'] as $style) {
         foreach (['base', 'esmeralda', 'aurora', 'coral'] as $color) {
             $preferences = json_encode(['theme' => $style, 'color' => $color]);
             $response = $this->put(route('ajustes.update'), ['theme' => $style, 'color' => $color])
@@ -74,6 +74,18 @@ test('preferencia del dispositivo permanece al cerrar sesion y cambiar de cuenta
     $this->get('/contacto?estilo=feria')->assertOk()->assertSee('data-estilo="hielo"', false)
         ->assertDontSee('data-theme=', false)->assertDontSee('data-color=', false)
         ->assertDontSee('class="bg-light win7"', false);
+});
+
+test('jorgelio se aplica en los modulos internos con la paleta elegida', function () {
+    $this->actingAs(usuarioParaAjustes())
+        ->withCookie(DeviceTheme::COOKIE, json_encode(['theme' => 'jorgelio', 'color' => 'coral']));
+
+    foreach (['dashboard.index', 'pos.index', 'inventario.index', 'historial.index', 'reportes.index'] as $route) {
+        $this->get(route($route))->assertOk()
+            ->assertSee('data-theme="jorgelio"', false)
+            ->assertSee('data-color="coral"', false)
+            ->assertSee('aria-current="page"', false);
+    }
 });
 
 test('valores de preferencias invalidos no se guardan', function (array $preferences) {
