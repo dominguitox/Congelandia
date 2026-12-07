@@ -5,6 +5,7 @@ $styles = [
     'congelandia' => null,
     'md3' => 'resources/css/theme/md3.css',
     'win7' => 'resources/css/theme/win7.css',
+    'jorgelio' => 'resources/css/theme/jorgelio.css',
 ];
 $colors = [
     'base' => null,

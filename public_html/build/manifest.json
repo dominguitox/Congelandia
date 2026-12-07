@@ -257,6 +257,15 @@
     "src": "resources/css/reportes.css",
     "isEntry": true
   },
+  "resources/css/theme/jorgelio.css": {
+    "file": "assets/jorgelio-D5boBrO6.css",
+    "name": "jorgelio",
+    "names": [
+      "jorgelio.css"
+    ],
+    "src": "resources/css/theme/jorgelio.css",
+    "isEntry": true
+  },
   "resources/css/theme/md3.css": {
     "file": "assets/md3-BwGUXnl0.css",
     "name": "md3",

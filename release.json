@@ -1,16 +1,20 @@
 {
-  "numero": "1.13.1",
-  "comentarios": "# Congelandia 1.13.1 — 2026-12-01\n\n## Cambios\n- **Mejora:** Se simplificó el sitio público para navegación mas rápida, directa\n\n## Para ti\nEl sitio público es mas cómodo y simple, permite redactar pedidos desde el sitio",
+  "numero": "1.13.2",
+  "comentarios": "# Congelandia 1.13.2 — 2026-12-07\n\n## Cambios\n- **Nueva función:** Opción en Ajustes para mostrar en el catálogo público todos los productos o solo los que tienen imagen disponible\n- **Nueva función:** Tema visual Jorgelio para personalizar la apariencia del panel\n\n## Para ti\nAhora puedes elegir qué productos aparecen en el catálogo público, mostrando únicamente los que tienen fotografía o todo el inventario. Además, incorporamos el tema Jorgelio para que puedas personalizar la apariencia del panel en cada dispositivo.",
   "novedades": {
     "cambios": [
       {
-        "tipo": "Mejora",
-        "descripcion": "Se simplificó el sitio público para navegación mas rápida, directa"
+        "tipo": "Nueva función",
+        "descripcion": "Opción en Ajustes para mostrar en el catálogo público todos los productos o solo los que tienen imagen disponible"
+      },
+      {
+        "tipo": "Nueva función",
+        "descripcion": "Tema visual Jorgelio para personalizar la apariencia del panel"
       }
     ],
-    "resumen_cliente": "El sitio público es mas cómodo y simple, permite redactar pedidos desde el sitio"
+    "resumen_cliente": "Ahora puedes elegir qué productos aparecen en el catálogo público, mostrando únicamente los que tienen fotografía o todo el inventario. Además, incorporamos el tema Jorgelio para que puedas personalizar la apariencia del panel en cada dispositivo."
   },
-  "fecha_creacion": "2026-12-01T14:28:45.769Z",
-  "commit": "4e46885a40ed4920372077c9859ced18fd702789",
+  "fecha_creacion": "2026-12-07T02:26:34.976Z",
+  "commit": "034f585ed9ea6ce4a0764a9f96abdf62e8b0d254",
   "public_directory": "public_html"
 }

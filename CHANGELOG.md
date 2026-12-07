@@ -1,5 +1,14 @@
 # Historial de publicaciones
 
+# Congelandia 1.13.2 — 2026-12-07
+
+## Cambios
+- **Nueva función:** Opción en Ajustes para mostrar en el catálogo público todos los productos o solo los que tienen imagen disponible
+- **Nueva función:** Tema visual Jorgelio para personalizar la apariencia del panel
+
+## Para ti
+Ahora puedes elegir qué productos aparecen en el catálogo público, mostrando únicamente los que tienen fotografía o todo el inventario. Además, incorporamos el tema Jorgelio para que puedas personalizar la apariencia del panel en cada dispositivo.
+
 # Congelandia 1.13.1 — 2026-12-01
 
 ## Cambios

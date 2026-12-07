@@ -26,7 +26,7 @@
 
                 <li class="nav-item">
                     <a href="{{ $item['url'] }}"
-                        class="nav-link text-white fw-bold {{ $isActive ? 'link-sidebar-seleccionado' : '' }}"
+                        class="nav-link fw-bold {{ $isActive ? 'link-sidebar-seleccionado' : '' }}"
                         @if($isActive) aria-current="page" @endif>
                         {{ $item['label'] }}
                     </a>
