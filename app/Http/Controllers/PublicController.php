@@ -9,10 +9,13 @@ use App\Models\Version;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PublicController extends Controller
 {
+    private ?array $codigosConImagen = null;
+
     public function index()
     {
         $version = Version::actual();
@@ -82,13 +85,34 @@ class PublicController extends Controller
 
     private function productosPublicos(): Builder
     {
-        return Producto::with(['imagenes', 'precioActual', 'categoria'])->addSelect([
+        $query = Producto::with(['imagenes', 'precioActual', 'categoria'])->addSelect([
             'descuento_vigente' => Promocion::vigentes()
                 ->select('porcentajeDescuento')
                 ->whereColumn('codigoProducto', 'producto.codigo')
                 ->latest('fechaInicio')
                 ->limit(1),
         ]);
+
+        if ($this->soloConImagen()) {
+            $query->whereIn('codigo', $this->codigosConImagen());
+        }
+
+        return $query;
+    }
+
+    private function soloConImagen(): bool
+    {
+        return (bool) DB::table('ajustes_catalogo')->where('id', 1)->value('solo_con_imagen');
+    }
+
+    private function codigosConImagen(): array
+    {
+        return $this->codigosConImagen ??= Producto::whereHas('imagenes')->with('imagenes')->get()
+            ->filter(function ($producto) {
+                $ruta = $producto->imagenes->first()?->rutaImagen;
+
+                return $ruta && is_file(public_path($ruta));
+            })->pluck('codigo')->all();
     }
 
     /**
@@ -97,7 +121,11 @@ class PublicController extends Controller
      */
     private function categoriasConProductos()
     {
-        return Categoria::withCount('productos')
+        return Categoria::withCount(['productos' => function ($query) {
+            if ($this->soloConImagen()) {
+                $query->whereIn('codigo', $this->codigosConImagen());
+            }
+        }])
             ->orderBy('nombre')
             ->get()
             ->filter(fn ($categoria) => $categoria->productos_count > 0)

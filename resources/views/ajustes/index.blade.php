@@ -7,7 +7,7 @@
     <div class="page-header">
         <div class="page-title">
             <h1>Ajustes</h1>
-            <p>Personaliza la apariencia del panel en este dispositivo.</p>
+            <p>Configura la apariencia del panel y el catálogo público.</p>
         </div>
     </div>
 
@@ -22,7 +22,7 @@
                 <p>La elección se guarda en este navegador y se conserva al cerrar sesión.</p>
             </div>
         </div>
-        <form method="POST" action="{{ route('ajustes.update') }}" class="p-3 p-md-4">
+        <form method="POST" action="{{ route('ajustes.update') }}" class="p-3 p-md-4" aria-labelledby="apariencia-titulo">
             @csrf
             @method('PUT')
             <div class="row g-4 mb-4">
@@ -49,6 +49,31 @@
             </div>
             <p>Se aplica al panel y al inicio de sesión en este navegador. Los demás dispositivos y el sitio público mantienen su apariencia.</p>
             <button type="submit" class="btn-solid">Guardar en este dispositivo</button>
+        </form>
+    </section>
+    <section class="panel mt-4" aria-labelledby="catalogo-titulo">
+        <div class="panel-head">
+            <div>
+                <h2 id="catalogo-titulo">Catálogo público</h2>
+                <p>Esta opción se aplica a todos los visitantes y dispositivos.</p>
+            </div>
+        </div>
+        <form method="POST" action="{{ route('ajustes.catalogo.update') }}" class="p-3 p-md-4" aria-labelledby="catalogo-titulo">
+            @csrf
+            @method('PUT')
+            <fieldset>
+                <legend class="fs-6">Productos visibles</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" id="catalogo-todos" name="solo_con_imagen" value="0" @checked(old('solo_con_imagen', (int) $soloConImagen) == '0')>
+                    <label class="form-check-label" for="catalogo-todos">Todos los productos del inventario</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" id="catalogo-imagen" name="solo_con_imagen" value="1" @checked(old('solo_con_imagen', (int) $soloConImagen) == '1')>
+                    <label class="form-check-label" for="catalogo-imagen">Solo productos con imagen disponible</label>
+                </div>
+                @error('solo_con_imagen')<p class="text-danger" role="alert">{{ $message }}</p>@enderror
+            </fieldset>
+            <button type="submit" class="btn-solid mt-3">Guardar catálogo público</button>
         </form>
     </section>
 </div>

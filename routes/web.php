@@ -87,6 +87,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:Administrador')->name('ajustes.index');
     Route::put('/ajustes', [AjustesController::class, 'update'])
         ->middleware('role:Administrador')->name('ajustes.update');
+    Route::put('/ajustes/catalogo', [AjustesController::class, 'updateCatalogo'])
+        ->middleware('role:Administrador')->name('ajustes.catalogo.update');
 
 
     // =====================================================

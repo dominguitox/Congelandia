@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\DeviceTheme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -13,7 +14,24 @@ class AjustesController extends Controller
 {
     public function index(Request $request, DeviceTheme $theme): View
     {
-        return view('ajustes.index', ['appearance' => $theme->resolve($request)]);
+        return view('ajustes.index', [
+            'appearance' => $theme->resolve($request),
+            'soloConImagen' => (bool) DB::table('ajustes_catalogo')->where('id', 1)->value('solo_con_imagen'),
+        ]);
+    }
+
+    public function updateCatalogo(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'solo_con_imagen' => ['required', Rule::in(['0', '1'])],
+        ]);
+
+        DB::table('ajustes_catalogo')->updateOrInsert(
+            ['id' => 1],
+            ['solo_con_imagen' => $data['solo_con_imagen'] === '1']
+        );
+
+        return redirect()->route('ajustes.index')->with('success', 'Configuración del catálogo público guardada.');
     }
 
     public function update(Request $request): RedirectResponse
